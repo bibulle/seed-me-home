@@ -6,8 +6,6 @@ import { UserService } from '../user/user.service';
 
 @Injectable()
 export class RefreshTokenInterceptor implements HttpInterceptor {
-  constructor() {}
-
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     //console.log('RefreshTokenInterceptor intercept');
 

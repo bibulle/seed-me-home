@@ -16,17 +16,42 @@ env:
   OPS_PATH: ./gitops
   K8S_FILE: seed-me-home/values.yaml
 
+permissions:
+  contents: read
+
 jobs:
+  check:
+    name: Lint, test and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          # same version as the Dockerfile
+          node-version: 19
+          cache: npm
+
+      - run: npm ci
+      - run: npx nx run-many --target=lint --all
+      - run: npx nx run-many --target=test --all
+      - run: npx nx run-many --target=build --configuration=production --projects=frontend,backend,downloader
+
   # define job to build and publish docker image
   build-and-push-docker-image:
     name: Build Docker image and push to repositories
     # run only when code is compiling and tests are passing
+    needs: check
     runs-on: ubuntu-latest
 
-    env: 
-        actions_token: ${{ secrets.ACTIONS_TOKEN }}
-        dockerhub_username: ${{ secrets.DOCKERHUB_USERNAME }}
-        dockerhub_password: ${{ secrets.DOCKERHUB_TOKEN }}
+    # Secrets are only given on a push to master : without them the image is built,
+    # but neither published nor deployed (that's what we want on a pull request)
+    env:
+        actions_token: ${{ github.event_name == 'push' && secrets.ACTIONS_TOKEN || '' }}
+        dockerhub_username: ${{ github.event_name == 'push' && secrets.DOCKERHUB_USERNAME || '' }}
+        dockerhub_password: ${{ github.event_name == 'push' && secrets.DOCKERHUB_TOKEN || '' }}
 
 
     # steps to perform in job

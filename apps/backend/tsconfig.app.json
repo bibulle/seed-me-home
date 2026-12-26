@@ -6,6 +6,6 @@
     "emitDecoratorMetadata": true,
     "target": "es2015"
   },
-  "exclude": ["**/*.spec.ts"],
+  "exclude": ["jest.config.ts", "**/*.spec.ts"],
   "include": ["**/*.ts"]
 }
