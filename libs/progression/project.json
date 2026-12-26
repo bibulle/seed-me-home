@@ -10,6 +10,13 @@
       "options": {
         "lintFilePatterns": ["libs/progression/**/*.ts"]
       }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "libs/progression/jest.config.ts"
+      }
     }
   },
   "tags": []
