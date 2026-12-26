@@ -12,7 +12,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatRadioModule } from '@angular/material/radio';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { FileMove, FilesFile, MoveType } from '@seed-me-home/models';
-import * as moment from 'moment';
+import { formatDateTime, formatFromNow } from '../../../utils/date/date.utils';
 import { BytesSizeModule } from '../../../utils/pipes/bytes-size.pipe';
 import { FilesFilesService } from '../files-files.service';
 
@@ -58,9 +58,7 @@ export class FilesFilesItemComponent implements OnInit {
     } else if (typeof dateMilli === 'string') {
       dateMilli = new Date(dateMilli);
     }
-    moment.locale(this._translateService.currentLang);
-
-    return moment.utc(dateMilli.getTime()).format('lll');
+    return formatDateTime(dateMilli, this._translateService.currentLang);
   }
 
   getEta(): string {
@@ -69,9 +67,7 @@ export class FilesFilesItemComponent implements OnInit {
 
       const dateMilli = this.file.downloadStarted.getTime() + (this.file.size * (new Date().getTime() - this.file.downloadStarted.getTime())) / this.file.downloaded;
 
-      moment.locale(this._translateService.currentLang);
-
-      return moment.utc(dateMilli).fromNow();
+      return formatFromNow(dateMilli, this._translateService.currentLang);
     } else {
       return '';
     }

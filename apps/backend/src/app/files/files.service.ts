@@ -1,15 +1,15 @@
 import { HttpException, HttpStatus, Injectable, Logger, StreamableFile } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DownloadLink, FileMove, FileMoveStatus, FilesFile, FilesStatus, MoveType } from '@seed-me-home/models';
-import { Response } from 'express';
+import type { Response } from 'express';
 
 import { ProgressionService } from '@seed-me-home/progression';
 import { randomUUID } from 'crypto';
-import * as disk from 'diskusage';
 import { createReadStream, existsSync, lstatSync, promises, readdirSync, realpathSync, rmdirSync, Stats, statSync, unlinkSync } from 'fs';
 import { sign, verify } from 'jsonwebtoken';
 import * as mv from 'mv';
 import { basename, dirname, extname, join, resolve as resolvePath, sep } from 'path';
+import { DiskUsage, getDiskUsage } from '../utils/disk.utils';
 import { attachmentHeader, isStrictlyInside } from './path.utils';
 
 @Injectable()
@@ -44,9 +44,9 @@ export class FilesService {
     return result;
   }
 
-  private async _checkDisk(path: string): Promise<disk.DiskUsage | undefined> {
+  private async _checkDisk(path: string): Promise<DiskUsage | undefined> {
     try {
-      return await disk.check(path);
+      return await getDiskUsage(path);
     } catch (e) {
       this.logger.error(`Cannot read the disk status of ${path}`);
       this.logger.error(e);

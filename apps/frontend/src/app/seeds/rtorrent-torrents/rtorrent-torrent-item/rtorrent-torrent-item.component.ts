@@ -4,7 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { BytesSizeModule } from '../../../utils/pipes/bytes-size.pipe';
 import { CommonModule } from '@angular/common';
-import * as moment from 'moment';
+import { formatDateTime } from '../../../utils/date/date.utils';
 import { RtorrentTorrentsService } from '../rtorrent-torrents.service';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
@@ -40,9 +40,7 @@ export class RtorrentTorrentItemComponent implements OnInit {
   ngOnInit() {}
 
   formatDate(dateMilli: number) {
-    moment.locale(this._translateService.currentLang);
-
-    return moment.utc(dateMilli).format('lll');
+    return formatDateTime(dateMilli, this._translateService.currentLang);
   }
 
   toggleSort(sort: string) {

@@ -1,14 +1,14 @@
 import { ConfigService } from '@nestjs/config';
 import { ProgressionType } from '@seed-me-home/models';
 import { ProgressionService } from '@seed-me-home/progression';
-import * as disk from 'diskusage';
+import { getDiskUsage } from '../utils/disk.utils';
 import { mkdtempSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { RtorrentController } from './rtorrent.controller';
 import { RtorrentService } from './rtorrent.service';
 
-jest.mock('diskusage', () => ({ check: jest.fn() }));
+jest.mock('../utils/disk.utils', () => ({ getDiskUsage: jest.fn() }));
 
 const file = (name: string, completed_chunks: string) => ({ fullpath: `/home/me/torrents/${name}`, path: name, size: 1000, chunks: '10', completed_chunks });
 const error = { faultCode: -1, faultString: 'Error found.' };
@@ -49,7 +49,7 @@ class RtorrentMock {
 }
 
 describe('RtorrentService', () => {
-  const checkDisk = disk.check as unknown as jest.Mock;
+  const checkDisk = getDiskUsage as unknown as jest.Mock;
   let root: string;
   let progression: ProgressionService;
   let rtorrent: RtorrentMock;

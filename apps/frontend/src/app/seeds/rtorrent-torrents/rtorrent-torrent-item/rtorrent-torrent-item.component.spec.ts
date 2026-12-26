@@ -9,7 +9,7 @@ import { DefaultLangChangeEvent, LangChangeEvent, TranslateModule, TranslateServ
 import { BytesSizeModule } from '../../../utils/pipes/bytes-size.pipe';
 import { BrowserModule, By } from '@angular/platform-browser';
 import { RtorrentTorrent } from '@seed-me-home/models';
-import * as moment from 'moment';
+import { formatDateTime } from '../../../utils/date/date.utils';
 import { DebugElement, EventEmitter } from '@angular/core';
 import { RtorrentTorrentsService } from '../rtorrent-torrents.service';
 import { of } from 'rxjs';
@@ -116,7 +116,7 @@ describe('RtorrentTorrentItemComponent', () => {
     expect(fixture.debugElement.query(By.css('.ratio')).nativeElement.textContent).toBe('compare_arrows' + torrent1.ratio.toFixed(2) + ' ');
 
     expect(fixture.debugElement.queryAll(By.css('.date')).length).toBe(1);
-    expect(fixture.debugElement.query(By.css('.date')).nativeElement.textContent).toBe(moment.utc(torrent1.addtime * 1000).format('lll'));
+    expect(fixture.debugElement.query(By.css('.date')).nativeElement.textContent).toBe(formatDateTime(torrent1.addtime * 1000));
   });
 
   it('icon before name should be the right one', () => {

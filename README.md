@@ -16,6 +16,12 @@ The backend refuses to start if the first two variables are missing or unsafe.
 | `USERS_AUTHORIZED`   | Google emails or Google account ids of the users, separated by commas. Display names are no longer accepted |
 | `USERS_ADMIN`        | Same format. Administrators must also be in `USERS_AUTHORIZED`                                              |
 
+## Docker image
+
+The image runs on Node 24 (LTS), like the CI. It writes only in its volumes, so it can run as any user (`--user node`, or `runAsUser` in Kubernetes) who can write in `/frontend`, `/nas`, `/downloaded` and `/progress`.
+
+In `package.json`, `dependencies` only contains what the servers need when they run: everything else, including what the frontend uses, goes in `devDependencies` to keep the image small.
+
 ## Versions and releases
 
 Versions are managed by [release-please](https://github.com/googleapis/release-please) from the commit messages ([Conventional Commits](https://www.conventionalcommits.org/)). Never change the version by hand.

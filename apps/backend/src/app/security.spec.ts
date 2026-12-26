@@ -9,8 +9,6 @@ import { join } from 'path';
 import { AppModule } from './app.module';
 import { EnvironmentInterceptor } from './interceptors/environment.interceptor';
 
-jest.mock('diskusage', () => ({ check: () => Promise.resolve({ free: 1, total: 2 }) }));
-
 const SECRET = 'a-private-secret-only-used-by-the-tests';
 
 describe('API security', () => {

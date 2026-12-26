@@ -1,47 +1,39 @@
-# -------------
-FROM node:19 AS BUILD
-
+# ------------- Build
+FROM node:24 AS build
 WORKDIR /usr/src
 
 COPY package*.json ./
-COPY decorate-angular-cli.js ./
-#COPY angular.json ./
-COPY nx.json ./
-COPY tsconfig.base.json ./
+RUN npm ci
 
-RUN npm install
-
+COPY nx.json tsconfig.base.json ./
 COPY libs libs
-RUN mkdir apps
+COPY apps apps
+RUN npx nx run-many --parallel --target=build --configuration=production --projects=frontend,backend,downloader
 
-COPY apps/frontend apps/frontend
-COPY apps/backend apps/backend 
-COPY apps/downloader apps/downloader 
-
-RUN npx nx run-many --parallel --target=build --configuration=production --projects=frontend,backend,downloader 
-#RUN npx nx run frontend:build:production
-#RUN npx nx run backend:build:production
-
-# -------------
-FROM node:19
-
+# ------------- Dependencies of the servers (the full image can compile the native modules)
+FROM node:24 AS dependencies
 WORKDIR /usr/src
 
 COPY package*.json ./
-COPY --from=BUILD /usr/src/dist dist/ 
-
 RUN npm ci --omit=dev
 
+# ------------- Image
+# Same Debian version as above, needed by the native modules
+FROM node:24-slim
+WORKDIR /usr/src
+
+ENV NODE_ENV=production
 ENV PORT=3000
 # AUTHENT_JWT_SECRET, USERS_AUTHORIZED and USERS_ADMIN must be given at runtime
-#ENV AUTHENT_GOOGLE_CLIENT_ID=
 
-VOLUME ["/frontend"]
-VOLUME ["/nas"]
-VOLUME ["/downloaded"]
-VOLUME ["/progress"]
+COPY package.json ./
+COPY --from=dependencies /usr/src/node_modules node_modules/
+COPY --from=build /usr/src/dist dist/
+
+VOLUME ["/frontend", "/nas", "/downloaded", "/progress"]
 EXPOSE 3000
 
+# Nothing is written outside the volumes: the image can run as any user, for example with "--user node"
+# or securityContext.runAsUser, provided that this user can write in the volumes.
 # cp and not mv, so that the same container can restart
-CMD cp -r dist/apps/frontend/. /frontend && exec node dist/apps/backend/main.js
-
+CMD ["/bin/sh", "-c", "cp -r dist/apps/frontend/. /frontend && exec node dist/apps/backend/main.js"]

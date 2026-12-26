@@ -92,7 +92,7 @@ describe('FtpSeedService', () => {
   const sources = () => ClientMock.all.map((c) => c.source);
   const later = (seconds: number) => {
     const now = Date.now();
-    jest.spyOn(Date, 'now').mockReturnValue(now + seconds * 1000);
+    return jest.spyOn(Date, 'now').mockReturnValue(now + seconds * 1000);
   };
 
   beforeEach(() => {
@@ -136,9 +136,10 @@ describe('FtpSeedService', () => {
     add('file');
     const client = await start();
     const save = jest.spyOn(progression, 'setProgression');
-    later(0);
+    const clock = later(0);
     await client.send(5);
-    await until(() => partSize('file') === 5 * BLOCK);
+    // the time is read for each block, and once more to save
+    await until(() => clock.mock.calls.length >= 6);
     expect(save).toHaveBeenCalledTimes(1);
 
     later(1);

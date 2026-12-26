@@ -13,7 +13,7 @@ import { DefaultLangChangeEvent, LangChangeEvent, TranslateModule, TranslateServ
 import { BytesSizeModule } from '../../../utils/pipes/bytes-size.pipe';
 import { BrowserModule, By } from '@angular/platform-browser';
 import { FilesFile } from '@seed-me-home/models';
-import * as moment from 'moment';
+import { formatDateTime } from '../../../utils/date/date.utils';
 import { EventEmitter } from '@angular/core';
 import { FilesFilesService } from '../files-files.service';
 import { of } from 'rxjs';
@@ -115,7 +115,7 @@ describe('FilesFilesItemComponent', () => {
     expect(fixture.debugElement.query(By.css('.size')).nativeElement.textContent).toBe((files1.size / 1024).toFixed(2) + ' KB');
 
     expect(fixture.debugElement.queryAll(By.css('.date')).length).toBe(4);
-    expect(fixture.debugElement.query(By.css('.date')).nativeElement.textContent).toBe(moment.utc(files1.modifiedDate).format('lll'));
+    expect(fixture.debugElement.query(By.css('.date')).nativeElement.textContent).toBe(formatDateTime(files1.modifiedDate));
   });
 
   it('should display directory closed and open it on click', () => {
