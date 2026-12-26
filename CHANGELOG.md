@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+All notable changes to this project will be documented in this file. It is maintained by [release-please](https://github.com/googleapis/release-please) from the [Conventional Commits](https://www.conventionalcommits.org/): do not edit it by hand.
 
 ### [1.4.5](https://github.com/bibulle/seed-me-home/compare/v1.4.4...v1.4.5) (2023-03-22)
 

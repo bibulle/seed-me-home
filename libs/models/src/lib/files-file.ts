@@ -7,5 +7,8 @@ export interface FilesFile {
   modifiedDate: Date;
   children: FilesFile[];
   downloadStarted: Date;
+}
+
+export interface DownloadLink {
   url: string;
 }

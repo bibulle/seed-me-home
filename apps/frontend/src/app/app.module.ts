@@ -16,9 +16,10 @@ import localeFr from '@angular/common/locales/fr';
 import localeEn from '@angular/common/locales/en';
 import { FilesModule } from './files/files.component';
 import { NotificationService } from './notification/notification.service';
-import { LoggerModule, NGXLogger, NgxLoggerLevel } from 'ngx-logger';
+import { LoggerModule, NGXLogger, NgxLoggerLevel, TOKEN_LOGGER_SERVER_SERVICE } from 'ngx-logger';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { UserService } from './user/user.service';
+import { LoggerServerService } from './utils/logger/logger-server.service';
 import { JwtModule } from '@auth0/angular-jwt';
 import { RefreshTokenInterceptor } from './interceptors/refresh-token.interceptor';
 import { EnvironmentInterceptor } from './interceptors/environment.interceptor';
@@ -68,11 +69,14 @@ registerLocaleData(localeEn, 'en');
       },
       // useDefaultLang: false
     }),
-    LoggerModule.forRoot({
-      serverLoggingUrl: 'api/logs',
-      level: NgxLoggerLevel.DEBUG,
-      serverLogLevel: NgxLoggerLevel.WARN,
-    }),
+    LoggerModule.forRoot(
+      {
+        serverLoggingUrl: 'api/logs',
+        level: NgxLoggerLevel.DEBUG,
+        serverLogLevel: NgxLoggerLevel.WARN,
+      },
+      { serverProvider: { provide: TOKEN_LOGGER_SERVER_SERVICE, useClass: LoggerServerService } }
+    ),
   ],
   providers: [
     AuthGuard,

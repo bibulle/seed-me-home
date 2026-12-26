@@ -2,7 +2,6 @@ import { Logger, LogLevel } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import * as cors from 'cors';
-import * as expressSession from 'express-session';
 import * as passport from 'passport';
 
 import { AppModule } from './app/app.module';
@@ -40,16 +39,8 @@ async function bootstrap() {
   // Add cors
   app.use(cors());
 
-  app.use(
-    expressSession({
-      secret: 'SECRET_SESSION',
-      resave: true,
-      saveUninitialized: true,
-    })
-  );
   // configure passport (for authentication)
   app.use(passport.initialize());
-  app.use(passport.session());
 
   const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);

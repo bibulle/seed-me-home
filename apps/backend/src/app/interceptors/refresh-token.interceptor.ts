@@ -27,6 +27,8 @@ export class RefreshTokenInterceptor implements NestInterceptor {
       const thirdPartyUser = {
         displayName: user.name,
         _json: {
+          email: user.email,
+          email_verified: user.email_verified,
           family_name: user.family_name,
           given_name: user.given_name,
           locale: user.locale,
@@ -50,7 +52,7 @@ export class RefreshTokenInterceptor implements NestInterceptor {
           data.refreshToken = await this._authenticationService
             .validateOAuthLogin(thirdPartyUser, Provider.GOOGLE)
             .catch(reason => {
-              this.logger.error(`${reason.message.message}`);
+              this.logger.error(`${reason.message}`);
             });
 
           //this.logger.debug(data);

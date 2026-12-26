@@ -1,16 +1,21 @@
 import { HttpException, HttpStatus, Injectable, Logger, StreamableFile } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { FileMove, FilesFile, FilesStatus, MoveType } from '@seed-me-home/models';
+import { DownloadLink, FileMove, FilesFile, FilesStatus, MoveType } from '@seed-me-home/models';
 import { Response } from 'express';
 
 import { ProgressionService } from '@seed-me-home/progression';
 import * as disk from 'diskusage';
 import { createReadStream, existsSync, lstatSync, readdirSync, realpathSync, rmdirSync, stat, statSync, unlinkSync } from 'fs';
+import { sign, verify } from 'jsonwebtoken';
 import * as mv from 'mv';
-import { basename, dirname, join } from 'path';
+import { basename, dirname, extname, join, resolve, sep } from 'path';
+import { attachmentHeader, isStrictlyInside } from './path.utils';
 
 @Injectable()
 export class FilesService {
+  // in seconds
+  private static readonly DOWNLOAD_LINK_DURATION = 5 * 60;
+
   readonly logger = new Logger(FilesService.name);
 
   constructor(private _configService: ConfigService, private progressionService: ProgressionService) {
@@ -81,8 +86,6 @@ export class FilesService {
           isDirectory: stats.isDirectory(),
           children: [],
           modifiedDate: stats.mtime,
-          // url:`/api/files_api/download/${encodeURIComponent(filePath).replace(/%2F/g, '/').replace(/%20/g, ' ')}`
-          url: `/api/files_api/download/${filePath}`,
         };
 
         if (!result.isDirectory) {
@@ -131,20 +134,11 @@ export class FilesService {
     return new Promise<void>((resolve, reject) => {
       //this.logger.debug(fullPath);
 
-      // File exist ?
-      try {
-        fullPath = realpathSync(fullPath);
-      } catch (e) {
-        return reject(new HttpException('File not found', HttpStatus.NOT_FOUND));
-      }
-      //this.logger.debug(fullPath);
-
       // File in downloaded or Nas ?
-      const isAuthorized = this._fileModificationAuthorized(fullPath);
-
-      //this.logger.debug(isAuthorized);
-      if (!isAuthorized) {
-        return reject(new HttpException('Forbidden', HttpStatus.FORBIDDEN));
+      try {
+        fullPath = this._getAuthorizedPath(fullPath);
+      } catch (e) {
+        return reject(e);
       }
 
       // Delete it
@@ -179,7 +173,7 @@ export class FilesService {
     return new Promise<void>((resolve, reject) => {
       //this.logger.debug(fileMove);
 
-      if (!fileMove) {
+      if (!fileMove || typeof fileMove.targetPath !== 'string' || !fileMove.targetPath.trim()) {
         return reject(new HttpException('Bad request', HttpStatus.BAD_REQUEST));
       }
 
@@ -190,24 +184,18 @@ export class FilesService {
         return reject(new HttpException('Nas not found', HttpStatus.NOT_FOUND));
       }
 
-      // File exist ?
+      // File in downloaded or Nas ?
       try {
-        fileMove.sourceFullPath = realpathSync(fileMove.sourceFullPath);
+        fileMove.sourceFullPath = this._getAuthorizedPath(fileMove.sourceFullPath);
       } catch (e) {
-        return reject(new HttpException('File not found', HttpStatus.NOT_FOUND));
-      }
-      //this.logger.debug(fileMove.sourceFullPath);
-
-      const isAuthorized = this._fileModificationAuthorized(fileMove.sourceFullPath);
-      //this.logger.debug(isAuthorized);
-      if (!isAuthorized) {
-        return reject(new HttpException('Forbidden', HttpStatus.FORBIDDEN));
+        return reject(e);
       }
 
       // calculate target full path
-      let fullPathTarget = join(this._configService.get('PATH_NAS'), this._configService.get('PATH_MOVIES'), fileMove.targetPath);
-      if (fileMove.targetType === MoveType.series) {
-        fullPathTarget = join(this._configService.get('PATH_NAS'), this._configService.get('PATH_SERIES'), fileMove.targetPath);
+      const targetRoot = join(this._configService.get('PATH_NAS'), this._configService.get(fileMove.targetType === MoveType.series ? 'PATH_SERIES' : 'PATH_MOVIES'));
+      let fullPathTarget = join(targetRoot, fileMove.targetPath);
+      if (!isStrictlyInside(targetRoot, fullPathTarget)) {
+        return reject(new HttpException('Forbidden', HttpStatus.FORBIDDEN));
       }
 
       // modify target full path depending on case
@@ -263,52 +251,86 @@ export class FilesService {
     });
   }
 
-  downloadFile(filePath: string, res: Response): StreamableFile {
-    // this.logger.debug(`downloadFile(${filePath})`);
+  /**
+   * Create a link usable for a few minutes, only for this file
+   */
+  createDownloadLink(filePath: string): DownloadLink {
+    const fullPath = this._getDownloadablePath(filePath);
+    const token = sign({ fullPath }, this._getDownloadSecret(), { algorithm: 'HS256', expiresIn: FilesService.DOWNLOAD_LINK_DURATION });
 
-    let fullPath = '';
-    try {
-      fullPath = realpathSync(filePath);
-    } catch (e) {
-      throw new HttpException('Not Found', HttpStatus.NOT_FOUND);
-    }
-    if (!this._fileModificationAuthorized(fullPath)) {
-      throw new HttpException('Not Authorized', HttpStatus.UNAUTHORIZED);
-    }
-    statSync(fullPath);
-
-    // this.logger.debug(`  --> ${fullPath}`);
-
-    res.set({
-      // 'Content-Type': 'video/x-matroska',
-      'Thumbnail-control': 'public, max-age=31536000',
-      'Content-Disposition': `attachment; filename="${basename(filePath)}"`,
-    });
-
-    const readStream = createReadStream(fullPath);
-
-    // readStream.on('data', (chunk) => console.log(chunk)); // <--- the data log gets printed
-    // readStream.on('end', () => console.log('done'));
-    // readStream.on('error', (err) => { console.error(err); });
-
-    return new StreamableFile(readStream);
+    return { url: `/api/files_api/download?token=${encodeURIComponent(token)}` };
   }
 
-  private _fileModificationAuthorized(fullPath: string): boolean {
-    // File in downloaded or Nas ?
-    let path_local, path_nas;
+  downloadFile(token: string, res: Response): StreamableFile {
+    let filePath: string;
     try {
-      path_local = realpathSync(this._configService.get('PATH_DOWNLOAD'));
-      // eslint-disable-next-line no-empty
-    } catch (e) {}
-    try {
-      path_nas = realpathSync(this._configService.get('PATH_NAS'));
-      // eslint-disable-next-line no-empty
-    } catch (e) {}
+      filePath = (verify(token, this._getDownloadSecret(), { algorithms: ['HS256'] }) as { fullPath: string }).fullPath;
+    } catch (e) {
+      throw new HttpException('Not Authorized', HttpStatus.UNAUTHORIZED);
+    }
+    const fullPath = this._getDownloadablePath(filePath);
 
-    //this.logger.debug(path_local);
-    //this.logger.debug(path_nas);
+    res.type(extname(fullPath) || 'application/octet-stream');
+    res.set({
+      'Thumbnail-control': 'public, max-age=31536000',
+      'Content-Disposition': attachmentHeader(basename(fullPath)),
+    });
 
-    return (path_local && fullPath && fullPath.startsWith(path_local)) || (path_nas && fullPath && fullPath.startsWith(path_nas));
+    return new StreamableFile(createReadStream(fullPath));
+  }
+
+  private _getDownloadablePath(filePath: string): string {
+    const fullPath = this._getAuthorizedPath(filePath);
+    if (!statSync(fullPath).isFile()) {
+      throw new HttpException('Not a file', HttpStatus.BAD_REQUEST);
+    }
+    return fullPath;
+  }
+
+  /**
+   * Not the secret of the session tokens, so that one can never be used as the other
+   */
+  private _getDownloadSecret(): string {
+    return `${this._configService.get('AUTHENT_JWT_SECRET')}:download`;
+  }
+
+  /**
+   * Get the real path of a file, which must be inside the download directory or the NAS (and not one of these directories).
+   * The disk is not accessed before the first check, to tell nothing about the files that are elsewhere.
+   */
+  private _getAuthorizedPath(filePath: string): string {
+    if (typeof filePath !== 'string') {
+      throw new HttpException('Bad request', HttpStatus.BAD_REQUEST);
+    }
+    const requestedPath = resolve(filePath);
+    const roots = this._getRoots();
+
+    for (const root of roots) {
+      if (requestedPath.startsWith(root + sep)) {
+        let fullPath: string;
+        try {
+          fullPath = realpathSync(requestedPath);
+        } catch (e) {
+          throw new HttpException('File not found', HttpStatus.NOT_FOUND);
+        }
+        // Check again, it could have been a symbolic link
+        if (!roots.includes(fullPath) && roots.some((r) => isStrictlyInside(r, fullPath))) {
+          return fullPath;
+        }
+      }
+    }
+    throw new HttpException('Forbidden', HttpStatus.FORBIDDEN);
+  }
+
+  private _getRoots(): string[] {
+    return ['PATH_DOWNLOAD', 'PATH_NAS']
+      .map((name) => {
+        try {
+          return realpathSync(this._configService.get(name));
+        } catch (e) {
+          return null;
+        }
+      })
+      .filter((root) => root);
   }
 }

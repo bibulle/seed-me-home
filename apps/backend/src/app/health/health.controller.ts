@@ -10,10 +10,12 @@ export class HealthController {
   ) {}
 
   @Get('')
-  async getHealth(): Promise<any> {
-    return Promise.all([
+  async getHealth(): Promise<{ status: string }> {
+    // No detail here, this route is public
+    await Promise.all([
       this.filesService.getStatus(),
       this.rtorrentService.getStatus(),
     ]);
+    return { status: 'ok' };
   }
 }

@@ -16,11 +16,11 @@
       <mat-icon>lock_open</mat-icon>
       <span>{{'label.logout'|translate}}</span>
     </button>
-    <button mat-menu-item *ngIf="config.language != 'fr'" (click)="toggleLang('fr')">
+    <button mat-menu-item *ngIf="config.language !== 'fr'" (click)="toggleLang('fr')">
       <mat-icon svgIcon="flag_fr"></mat-icon>
       <span>{{'label.french' | translate}}</span>
     </button>
-    <button mat-menu-item *ngIf="config.language != 'en'" (click)="toggleLang('en')">
+    <button mat-menu-item *ngIf="config.language !== 'en'" (click)="toggleLang('en')">
       <mat-icon svgIcon="flag_us"></mat-icon>
       <span>{{'label.english' | translate}}</span>
     </button>
