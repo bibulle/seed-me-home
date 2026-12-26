@@ -42,5 +42,6 @@ VOLUME ["/downloaded"]
 VOLUME ["/progress"]
 EXPOSE 3000
 
-CMD mv dist/apps/frontend/* dist/apps/frontend/.htaccess /frontend && node dist/apps/backend/main.js
+# cp and not mv, so that the same container can restart
+CMD cp -r dist/apps/frontend/. /frontend && exec node dist/apps/backend/main.js
 
