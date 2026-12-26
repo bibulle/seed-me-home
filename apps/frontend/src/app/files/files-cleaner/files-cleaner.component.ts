@@ -12,11 +12,11 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { FilesCleanerService } from './files-cleaner.service';
 
 @Component({
-    selector: 'seed-me-home-files-cleaner',
-    templateUrl: './files-cleaner.component.html',
-    styleUrls: ['./files-cleaner.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'seed-me-home-files-cleaner',
+  templateUrl: './files-cleaner.component.html',
+  styleUrls: ['./files-cleaner.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FilesCleanerComponent implements OnInit {
   @ViewChild('autosize') autosize: CdkTextareaAutosize;

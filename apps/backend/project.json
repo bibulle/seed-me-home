@@ -11,12 +11,14 @@
     "serve": {
       "executor": "@nx/js:node",
       "options": {
-        "buildTarget": "backend:build"
+        "buildTarget": "backend:build:development"
       }
     },
     "test": {
       "options": {
-        "passWithNoTests": true
+        "env": {
+          "NODE_OPTIONS": "--experimental-vm-modules"
+        }
       }
     }
   }

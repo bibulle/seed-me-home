@@ -65,7 +65,7 @@ Below are our core plugins:
   - `ng add @nrwl/nest`
 - [Express](https://expressjs.com)
   - `ng add @nrwl/express`
-- [Node](https://nodejs.org)
+- [Node](https://nodejs.org) 24.15 or later
   - `ng add @nx/node`
 
 There are also many [community plugins](https://nx.dev/nx-community) you could add.

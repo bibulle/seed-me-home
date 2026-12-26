@@ -1,5 +1,5 @@
 import { Controller, Logger, Post, UseGuards } from '@nestjs/common';
-import { Body } from '@nestjs/common/decorators/http/route-params.decorator';
+import { Body } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { MessageLog, MessageLogLevel } from '@seed-me-home/models';
 

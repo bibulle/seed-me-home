@@ -12,11 +12,11 @@ import { MatMenuTrigger, MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 
 @Component({
-    selector: 'seed-me-home-rtorrent-torrent-item',
-    templateUrl: './rtorrent-torrent-item.component.html',
-    styleUrls: ['./rtorrent-torrent-item.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'seed-me-home-rtorrent-torrent-item',
+  templateUrl: './rtorrent-torrent-item.component.html',
+  styleUrls: ['./rtorrent-torrent-item.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RtorrentTorrentItemComponent implements OnInit {
   @Input()
@@ -76,11 +76,11 @@ export class RtorrentTorrentItemComponent implements OnInit {
 }
 
 @Component({
-    selector: 'seed-me-home-rtorrent-torrent-item-dialog',
-    templateUrl: './rtorrent-torrent-item-dialog.component.html',
-    styleUrls: ['./rtorrent-torrent-item-dialog.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'seed-me-home-rtorrent-torrent-item-dialog',
+  templateUrl: './rtorrent-torrent-item-dialog.component.html',
+  styleUrls: ['./rtorrent-torrent-item-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RtorrentTorrentItemDialogComponent {
   constructor(public dialogRef: MatDialogRef<RtorrentTorrentItemDialogComponent>, @Inject(MAT_DIALOG_DATA) public torrentName: string) {}

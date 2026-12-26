@@ -119,5 +119,6 @@
         "targetName": "test"
       }
     }
-  ]
+  ],
+  "neverConnectToCloud": true
 }

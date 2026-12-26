@@ -79,6 +79,5 @@ class UserServiceMock {
   }
 }
 
-@Component({ standalone: false, selector: 'seed-me-home-nav-bar', changeDetection: ChangeDetectionStrategy.Eager,
- template: '<p>MockNavBarComponent</p>' })
+@Component({ standalone: false, selector: 'seed-me-home-nav-bar', changeDetection: ChangeDetectionStrategy.Eager, template: '<p>MockNavBarComponent</p>' })
 class MockNavBarComponent {}

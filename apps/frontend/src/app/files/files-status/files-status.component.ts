@@ -8,11 +8,11 @@ import { FilesStatusService } from './files-status.service';
 import { MatCardModule } from '@angular/material/card';
 
 @Component({
-    selector: 'seed-me-home-files-status',
-    templateUrl: './files-status.component.html',
-    styleUrls: ['./files-status.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'seed-me-home-files-status',
+  templateUrl: './files-status.component.html',
+  styleUrls: ['./files-status.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FilesStatusComponent implements OnInit, OnDestroy {
   filesStatus: FilesStatus;

@@ -7,7 +7,9 @@
   "targets": {
     "test": {
       "options": {
-        "passWithNoTests": false
+        "env": {
+          "NODE_OPTIONS": "--experimental-vm-modules"
+        }
       }
     }
   }

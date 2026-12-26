@@ -9,11 +9,11 @@ import { MatCardModule } from '@angular/material/card';
 import { CommonModule } from '@angular/common';
 
 @Component({
-    selector: 'seed-me-home-rtorrent-status',
-    templateUrl: './rtorrent-status.component.html',
-    styleUrls: ['./rtorrent-status.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'seed-me-home-rtorrent-status',
+  templateUrl: './rtorrent-status.component.html',
+  styleUrls: ['./rtorrent-status.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RtorrentStatusComponent implements OnInit, OnDestroy {
   rtorrentStatus: RtorrentStatus;

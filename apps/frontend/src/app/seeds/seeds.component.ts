@@ -8,11 +8,11 @@ import { RtorrentStatusModule } from './rtorrent-status/rtorrent-status.componen
 import { RtorrentTorrentsModule } from './rtorrent-torrents/rtorrent-torrents.component';
 
 @Component({
-    selector: 'seed-me-home-seeds',
-    templateUrl: './seeds.component.html',
-    styleUrls: ['./seeds.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'seed-me-home-seeds',
+  templateUrl: './seeds.component.html',
+  styleUrls: ['./seeds.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SeedsComponent implements OnInit {
   environment = new Environment();

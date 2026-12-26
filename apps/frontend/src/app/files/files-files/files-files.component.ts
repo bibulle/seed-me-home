@@ -10,11 +10,11 @@ import { FilesFilesItemModule } from './files-files-item/files-files-item.compon
 import { FilesFilesService } from './files-files.service';
 
 @Component({
-    selector: 'seed-me-home-files-files',
-    templateUrl: './files-files.component.html',
-    styleUrls: ['./files-files.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'seed-me-home-files-files',
+  templateUrl: './files-files.component.html',
+  styleUrls: ['./files-files.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FilesFilesComponent implements OnInit, OnDestroy {
   @Input()

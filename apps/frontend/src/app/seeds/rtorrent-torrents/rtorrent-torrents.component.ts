@@ -10,11 +10,11 @@ import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 
 @Component({
-    selector: 'seed-me-home-rtorrent-torrents',
-    templateUrl: './rtorrent-torrents.component.html',
-    styleUrls: ['./rtorrent-torrents.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'seed-me-home-rtorrent-torrents',
+  templateUrl: './rtorrent-torrents.component.html',
+  styleUrls: ['./rtorrent-torrents.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RtorrentTorrentsComponent implements OnInit, OnDestroy {
   rtorrentTorrents: RtorrentTorrent[];

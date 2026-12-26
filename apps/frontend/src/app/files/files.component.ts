@@ -5,11 +5,11 @@ import { FilePath, FilesFilesModule } from './files-files/files-files.component'
 import { FilesStatusModule } from './files-status/files-status.component';
 
 @Component({
-    selector: 'seed-me-home-files',
-    templateUrl: './files.component.html',
-    styleUrls: ['./files.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'seed-me-home-files',
+  templateUrl: './files.component.html',
+  styleUrls: ['./files.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FilesComponent {
   public filePathTypes = FilePath;

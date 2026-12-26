@@ -11,7 +11,7 @@
     "serve": {
       "executor": "@nx/js:node",
       "options": {
-        "buildTarget": "downloader:build"
+        "buildTarget": "downloader:build:development"
       },
       "configurations": {
         "production": {
@@ -21,7 +21,9 @@
     },
     "test": {
       "options": {
-        "passWithNoTests": true
+        "env": {
+          "NODE_OPTIONS": "--experimental-vm-modules"
+        }
       }
     }
   }
