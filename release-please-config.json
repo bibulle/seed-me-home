@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "23d4e2221ad7989d9052fbe076fca31868025d41",
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "package-name": "seed-me-home",
+      "changelog-path": "CHANGELOG.md",
+      "include-v-in-tag": true,
+      "include-component-in-tag": false,
+      "changelog-sections": [
+        { "type": "feat", "section": "Features" },
+        { "type": "fix", "section": "Bug Fixes" },
+        { "type": "perf", "section": "Performance Improvements" },
+        { "type": "refactor", "section": "Code Refactoring" }
+      ],
+      "extra-files": [{ "type": "json", "path": "libs/models/src/lib/version.json", "jsonpath": "$.version" }]
+    }
+  }
+}

@@ -10,11 +10,28 @@ This project was generated using [Nx](https://nx.dev).
 
 The backend refuses to start if the first two variables are missing or unsafe.
 
-| Variable             | Content                                                                                                      |
-| -------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `AUTHENT_JWT_SECRET` | Private random value, for example the result of `openssl rand -hex 32`                                       |
+| Variable             | Content                                                                                                     |
+| -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `AUTHENT_JWT_SECRET` | Private random value, for example the result of `openssl rand -hex 32`                                      |
 | `USERS_AUTHORIZED`   | Google emails or Google account ids of the users, separated by commas. Display names are no longer accepted |
-| `USERS_ADMIN`        | Same format. Administrators must also be in `USERS_AUTHORIZED`                                               |
+| `USERS_ADMIN`        | Same format. Administrators must also be in `USERS_AUTHORIZED`                                              |
+
+## Versions and releases
+
+Versions are managed by [release-please](https://github.com/googleapis/release-please) from the commit messages ([Conventional Commits](https://www.conventionalcommits.org/)). Never change the version by hand.
+
+| Commit                                | Next version   |
+| ------------------------------------- | -------------- |
+| `fix: ...`                            | patch          |
+| `feat: ...`                           | minor          |
+| `fix!: ...` or `BREAKING CHANGE: ...` | major          |
+| `chore:`, `docs:`, `ci:`, `test:`...  | no new version |
+
+1. On a pull request, the CI runs the checks and builds the Docker image without publishing it.
+2. After the merge on `master`, release-please opens or updates the **Release PR** (version and `CHANGELOG.md`). Nothing is deployed yet.
+3. Merging the Release PR creates the release `vX.Y.Z`, publishes `bibulle/seed-me-home:VX.Y.Z` and updates `myKubernetesConfig`, then ArgoCD deploys.
+
+GitHub secrets: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` and `ACTIONS_TOKEN` (write access to `myKubernetesConfig`). In the repository settings, _Actions > General > Workflow permissions_, "Allow GitHub Actions to create and approve pull requests" must be checked.
 
 ## Quick Start & Documentation
 
