@@ -1,18 +1,18 @@
 import { ConfigService } from '@nestjs/config';
 import { FileMove, MoveType, ProgressionType } from '@seed-me-home/models';
 import { ProgressionService } from '@seed-me-home/progression';
-import * as disk from 'diskusage';
+import { getDiskUsage } from '../utils/disk.utils';
 import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'fs';
 import * as mv from 'mv';
 import { tmpdir } from 'os';
 import { basename, join } from 'path';
 import { FilesService } from './files.service';
 
-jest.mock('diskusage', () => ({ check: jest.fn() }));
+jest.mock('../utils/disk.utils', () => ({ getDiskUsage: jest.fn() }));
 jest.mock('mv', () => jest.fn());
 
 describe('FilesService', () => {
-  const checkDisk = disk.check as unknown as jest.Mock;
+  const checkDisk = getDiskUsage as unknown as jest.Mock;
   const mvMock = mv as unknown as jest.Mock;
   let root: string;
   let service: FilesService;

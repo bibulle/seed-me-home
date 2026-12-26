@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { Interval } from '@nestjs/schedule';
 import { ProgressionType, RTorrentFile, RtorrentStatus, RtorrentTorrent } from '@seed-me-home/models';
 import { ProgressionService } from '@seed-me-home/progression';
-import * as disk from 'diskusage';
+import { getDiskUsage } from '../utils/disk.utils';
 import * as _ from 'lodash';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -79,7 +79,7 @@ export class RtorrentService {
           });
         }),
         // get local disk status
-        disk.check(this.progressionService.getPathLocal()).catch((reason) => {
+        getDiskUsage(this.progressionService.getPathLocal()).catch((reason) => {
           this.logger.error(reason);
         }),
       ])
