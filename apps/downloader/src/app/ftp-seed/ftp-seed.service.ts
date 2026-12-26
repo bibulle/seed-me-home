@@ -3,8 +3,10 @@ import { ConfigService } from '@nestjs/config';
 import { Interval } from '@nestjs/schedule';
 import { Progression, ProgressionType } from '@seed-me-home/models';
 import { ProgressionService } from '@seed-me-home/progression';
-import { existsSync, mkdirSync } from 'fs';
+import { existsSync, mkdirSync, renameSync, rmSync, statSync } from 'fs';
 import { dirname, join } from 'path';
+import type { Client, SFTPWrapper } from 'ssh2';
+import { getRemoteFile, openRemoteFile } from './sftp-transfer';
 
 @Injectable()
 export class FtpSeedService {
@@ -13,6 +15,8 @@ export class FtpSeedService {
   private static downloadWaitingList: Progression[] = [];
   private static downloadCurrentList: string[] = [];
   private static readonly PARALLELED_DOWNLOAD_MAX = 4;
+  // in milliseconds
+  private static readonly PROGRESSION_EVERY = 1000;
 
   // Client = require('ssh2');
 
@@ -72,6 +76,9 @@ export class FtpSeedService {
             if (!FtpSeedService.downloadCurrentList.includes(progress.fullPath)) {
               shouldDownload.push(progress);
             }
+          } else if (!progress.shouldDownload && !FtpSeedService.downloadCurrentList.includes(progress.fullPath)) {
+            // stopped while it was waiting
+            rmSync(this._getPartFile(progress.fullPath), { force: true });
           }
         }
       });
@@ -129,111 +136,101 @@ export class FtpSeedService {
     }
   }
 
-  _downloadFile(fullPath: string): Promise<void> {
+  async _downloadFile(fullPath: string): Promise<void> {
     fullPath = this.progressionService.cleanFullFileName(fullPath);
-    return new Promise<void>((collect, reject) => {
-      this._initialize();
+    this._initialize();
 
-      // eslint-disable-next-line @typescript-eslint/no-this-alias
-      const that = this;
+    if (('' + this._configService.get('SEEDBOX_FTP_DISABLED')).toUpperCase() === 'TRUE') {
+      this.logger.warn('SeedBox downloading disabled ');
+      return;
+    }
 
-      this.logger.log('Downloading : ' + fullPath);
+    this.logger.log('Downloading : ' + fullPath);
 
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
-      const { Client } = require('ssh2');
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { Client } = require('ssh2');
+    const conn: Client = new Client();
 
-      const conn = new Client();
-
-      conn.on('ready', () => {
-        //this.logger.debug('Client : ready');
-        conn.sftp((err1, sftp) => {
-          if (err1) {
-            this.logger.error(err1);
-            conn.end();
-            return reject(err1);
-          }
-
-          const fileSrc = join(that._pathFtp, fullPath);
-          const fileTrg = join(that._pathDownload, fullPath);
-
-          const paths = [dirname(fileTrg)];
-          while (paths[0] !== '.' && paths[0] !== '/') {
-            paths.unshift(dirname(paths[0]));
-          }
-          paths.forEach((p) => {
-            if (!existsSync(p)) {
-              mkdirSync(p);
-            }
-          });
-
-          const downloadStarted = new Date();
-          let stopped = false;
-
-          sftp.fastGet(
-            fileSrc,
-            fileTrg,
-            {
-              //concurrency: 1,
-              debug: (msg) => {
-                this.logger.debug(msg);
-              },
-              step: (total_transferred: number, chunk: number, total: number) => {
-                if (stopped) {
-                  // last chunks received while the connection is closing
-                  return;
-                }
-                const progress = that.progressionService.getProgressionFromPath(fullPath);
-                if (!progress.shouldDownload) {
-                  this.logger.log('Asked to stop downloading : ' + fullPath);
-                  that.progressionService.setProgression(ProgressionType.TORRENT, fullPath, 0, total, undefined);
-                  // fastGet never calls back once interrupted: end the download here to free its slot
-                  stopped = true;
-                  conn.end();
-                  collect();
-                } else {
-                  that.progressionService.setProgression(ProgressionType.TORRENT, fullPath, total_transferred, total, downloadStarted);
-                }
-              },
-            },
-            (err2: Error) => {
-              if (stopped) {
-                return;
-              }
-              if (err2) {
-                if (err2.message === 'No such file') {
-                  err2.message = 'No such file : ' + fileSrc;
-                }
-                this.logger.error(err2.stack);
-                reject(err2);
-              }
-              conn.end();
-            }
-          );
-        });
-      });
-      // conn.on('close', (hadErr) => {
-      // this.logger.debug('close (' + hadErr + ')');
-      // });
-      conn.on('error', (err: Error) => {
-        this.logger.error(err.stack);
-        reject(err);
-      });
-      conn.on('end', () => {
-        this.logger.debug('end');
-        collect();
-      });
-
-      // connect
-      if (this._configService.get('SEEDBOX_FTP_DISABLED') && ('' + this._configService.get('SEEDBOX_FTP_DISABLED')).toUpperCase() === 'TRUE') {
-        this.logger.warn('SeedBox downloading disabled ');
-        //        const progress = that.getProgression(fullPath);
-        //        this.logger.debug(progress);
-        //        if (progress) {
-        //          that.setProgression(fullPath, progress.size*0.1, progress.size, new Date())
-        //        }
-        return collect();
-      }
-      conn.connect(this._ftpConfig);
+    // The pending requests may never be answered once the connection is lost
+    const lost = new Promise<never>((_resolve, reject) => {
+      conn.on('error', reject);
+      conn.on('close', () => reject(new Error('Connection closed')));
     });
+    lost.catch(() => undefined);
+
+    try {
+      const sftp = new Promise<SFTPWrapper>((resolve, reject) => {
+        conn.on('ready', () => conn.sftp((err, wrapper) => (err ? reject(err) : resolve(wrapper))));
+      });
+      conn.connect(this._ftpConfig);
+
+      await this._transfer(await Promise.race([sftp, lost]), fullPath, lost);
+    } finally {
+      conn.end();
+    }
+  }
+
+  private async _transfer(sftp: SFTPWrapper, fullPath: string, lost: Promise<never>) {
+    const fileTrg = join(this._pathDownload, fullPath);
+    const filePart = this._getPartFile(fullPath);
+    mkdirSync(dirname(fileTrg), { recursive: true });
+
+    const remote = await Promise.race([openRemoteFile(sftp, join(this._pathFtp, fullPath)), lost]);
+
+    // Resume the previous transfer, unless the file has changed since
+    let start = 0;
+    let downloadStarted = new Date();
+    const part = statSync(filePart, { throwIfNoEntry: false });
+    if (part && part.size <= remote.size && part.mtimeMs >= remote.modified) {
+      start = part.size;
+      const previous = this.progressionService.getProgressionFromPath(fullPath);
+      if (start && previous?.downloadStarted) {
+        // do not count the time without transfer, for the remaining time
+        downloadStarted = new Date(Date.now() - Math.max(0, part.mtimeMs - previous.downloadStarted.getTime()));
+      }
+      this.logger.log(`Resuming at ${start} : ${fullPath}`);
+    }
+
+    let lastSave = 0;
+    let isLost = false;
+    lost.catch(() => (isLost = true));
+    const transfer = getRemoteFile(sftp, remote, filePart, start, (received) => {
+      if (isLost) {
+        return false;
+      }
+      if (Date.now() - lastSave < FtpSeedService.PROGRESSION_EVERY) {
+        return true;
+      }
+      lastSave = Date.now();
+
+      const progress = this.progressionService.getProgressionFromPath(fullPath);
+      if (progress && !progress.shouldDownload) {
+        return false;
+      }
+      // when it cannot be read, it may be being written by the backend
+      if (progress) {
+        this.progressionService.setProgression(ProgressionType.TORRENT, fullPath, received, remote.size, downloadStarted);
+      }
+      return true;
+    });
+
+    const isComplete = await Promise.race([transfer, lost]);
+    if (!isComplete) {
+      this.logger.log('Asked to stop downloading : ' + fullPath);
+      rmSync(filePart, { force: true });
+      this.progressionService.setProgression(ProgressionType.TORRENT, fullPath, 0, remote.size, undefined);
+      return;
+    }
+
+    if (existsSync(filePart)) {
+      renameSync(filePart, fileTrg);
+    } else {
+      this.logger.warn('Removed during the download : ' + fullPath);
+    }
+    this.progressionService.setProgression(ProgressionType.TORRENT, fullPath, remote.size, remote.size, downloadStarted);
+  }
+
+  private _getPartFile(fullPath: string): string {
+    return join(this._pathDownload, this.progressionService.cleanFullFileName(fullPath)) + ProgressionService.PART_SUFFIX;
   }
 }

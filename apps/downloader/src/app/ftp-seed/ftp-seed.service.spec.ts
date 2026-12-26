@@ -2,19 +2,23 @@ import { ConfigService } from '@nestjs/config';
 import { ProgressionType } from '@seed-me-home/models';
 import { ProgressionService } from '@seed-me-home/progression';
 import { EventEmitter } from 'events';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { FtpSeedService } from './ftp-seed.service';
 
-/** ssh2 client of the tests: the transfers wait until the test ends them */
+const BLOCK = 32 * 1024;
+const content = Buffer.from(Array.from({ length: 10 * BLOCK }, (_, i) => (i + Math.floor(i / BLOCK)) % 251));
+
+/** ssh2 client of the tests: the blocks are only sent when the test asks for it */
 class ClientMock extends EventEmitter {
   static all: ClientMock[] = [];
+  static openError: Error;
+  static modified = 0;
   config: unknown;
   source: string;
-  target: string;
-  step: (transferred: number, chunk: number, total: number) => void;
-  done: (err?: Error) => void;
+  positions: number[] = [];
+  private reads: ((err?: Error) => void)[] = [];
 
   connect(config) {
     ClientMock.all.push(this);
@@ -23,11 +27,30 @@ class ClientMock extends EventEmitter {
   }
   sftp(callback) {
     callback(null, {
-      fastGet: (source, target, options, done) => Object.assign(this, { source, target, step: options.step, done }),
+      open: (source, _flags, done) => {
+        this.source = source;
+        done(ClientMock.openError, Buffer.from('handle'));
+      },
+      fstat: (_handle, done) => done(null, { size: content.length, mtime: ClientMock.modified }),
+      read: (_handle, buffer, offset, length, position, done) => {
+        this.positions.push(position);
+        this.reads.push((err) => (err ? done(err) : done(null, content.copy(buffer, offset, position, position + length))));
+      },
     });
   }
-  end = jest.fn(() => this.emit('end'));
+  /** Answer to the first requests */
+  async send(blocks: number, err?: Error) {
+    await until(() => this.reads.length >= blocks);
+    this.reads.splice(0, blocks).forEach((read) => read(err));
+  }
+  end = jest.fn();
 }
+const until = async (condition: () => boolean) => {
+  for (let i = 0; i < 200 && !condition(); i++) {
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+  expect(condition()).toBe(true);
+};
 jest.mock('ssh2', () => ({
   get Client() {
     return ClientMock;
@@ -56,51 +79,123 @@ describe('FtpSeedService', () => {
     return created;
   };
   const add = (name: string, value = 0) => progression.setProgression(ProgressionType.TORRENT, name, value, 100, undefined);
-  const flush = () => new Promise(setImmediate);
+  const get = (name: string) => progression.getProgressionFromPath(name);
+  const local = (name: string) => join(root, 'downloaded', name);
+  const partSize = (name: string) => (existsSync(local(name + '.part')) ? statSync(local(name + '.part')).size : -1);
+  const current = () => FtpSeedService['downloadCurrentList'];
+  /** Start the downloads and wait for the first connection to be ready to send */
+  const start = async () => {
+    service.intervalJob();
+    await until(() => ClientMock.all.every((c) => c.positions.length > 0));
+    return ClientMock.all[ClientMock.all.length - 1];
+  };
   const sources = () => ClientMock.all.map((c) => c.source);
+  const later = (seconds: number) => {
+    const now = Date.now();
+    jest.spyOn(Date, 'now').mockReturnValue(now + seconds * 1000);
+  };
 
   beforeEach(() => {
     root = mkdtempSync(join(tmpdir(), 'ftp-seed-'));
-    ClientMock.all = [];
+    Object.assign(ClientMock, { all: [], openError: undefined, modified: 0 });
     Object.assign(FtpSeedService, { downloadWaitingList: [], downloadCurrentList: [] });
     progression = new ProgressionService();
     service = create();
   });
 
-  afterEach(() => rmSync(root, { recursive: true, force: true }));
+  afterEach(() => {
+    jest.restoreAllMocks();
+    // end the transfers which are still waiting
+    ClientMock.all.forEach((c) => c.emit('close'));
+    rmSync(root, { recursive: true, force: true });
+  });
 
   it('should download a file and follow its progression', async () => {
     add('dir/file.mkv');
-    service.intervalJob();
-
-    const [client] = ClientMock.all;
+    const client = await start();
     expect(client.config).toEqual({ host: 'host', port: 22, username: 'user', password: 'pass' });
     expect(client.source).toBe('/torrents/dir/file.mkv');
-    expect(client.target).toBe(join(root, 'downloaded', 'dir', 'file.mkv'));
-    expect(existsSync(join(root, 'downloaded', 'dir'))).toBe(true);
 
-    client.step(40, 40, 100);
-    expect(progression.getProgressionFromPath('dir/file.mkv')).toMatchObject({ value: 40, progress: 40, downloadStarted: expect.any(Date) });
+    await client.send(4);
+    await until(() => partSize('dir/file.mkv') === 4 * BLOCK);
+    expect(existsSync(local('dir/file.mkv'))).toBe(false);
+    expect(get('dir/file.mkv')).toMatchObject({ progress: 10, downloadStarted: expect.any(Date) });
 
-    client.step(100, 60, 100);
-    client.done();
-    await flush();
+    await client.send(6);
+    await until(() => current().length === 0);
+    expect(readFileSync(local('dir/file.mkv')).equals(content)).toBe(true);
+    expect(partSize('dir/file.mkv')).toBe(-1);
+    expect(get('dir/file.mkv')).toMatchObject({ value: content.length, progress: 100 });
+    expect(client.end).toHaveBeenCalled();
+
     service.intervalJob();
     expect(ClientMock.all).toHaveLength(1);
+  });
+
+  it('should save the progression once per second, not for each block', async () => {
+    add('file');
+    const client = await start();
+    const save = jest.spyOn(progression, 'setProgression');
+    later(0);
+    await client.send(5);
+    await until(() => partSize('file') === 5 * BLOCK);
+    expect(save).toHaveBeenCalledTimes(1);
+
+    later(1);
+    await client.send(1);
+    await until(() => get('file').progress === 60);
+    expect(save).toHaveBeenCalledTimes(2);
+  });
+
+  it('should resume an interrupted transfer', async () => {
+    add('file');
+    const client = await start();
+    await client.send(3);
+    await until(() => partSize('file') === 3 * BLOCK);
+    client.emit('close');
+    await until(() => current().length === 0);
+
+    const second = await start();
+    expect(second.positions[0]).toBe(3 * BLOCK);
+    await second.send(7);
+    await until(() => current().length === 0);
+    expect(readFileSync(local('file')).equals(content)).toBe(true);
+  });
+
+  it('should start again when the file has changed on the seedbox', async () => {
+    mkdirSync(join(root, 'downloaded'));
+    writeFileSync(local('file.part'), 'old content');
+    ClientMock.modified = Date.now() / 1000 + 3600;
+    add('file');
+
+    const client = await start();
+    expect(client.positions[0]).toBe(0);
+    await client.send(10);
+    await until(() => current().length === 0);
+    expect(readFileSync(local('file')).equals(content)).toBe(true);
+  });
+
+  it('should not create again a file removed during its download', async () => {
+    add('file');
+    const client = await start();
+    rmSync(local('file.part'));
+    await client.send(10);
+    await until(() => current().length === 0);
+    expect(existsSync(local('file'))).toBe(false);
+    expect(get('file').progress).toBe(100);
   });
 
   it('should download 4 files at a time, starting with the most advanced', async () => {
     ['a', 'b', 'c', 'd'].forEach((f) => add(f));
     add('z', 50);
 
-    service.intervalJob();
+    await start();
     service.intervalJob();
     expect(sources()).toEqual(['/torrents/z', '/torrents/a', '/torrents/b', '/torrents/c']);
 
-    ClientMock.all[0].step(100, 50, 100);
-    ClientMock.all[0].done();
-    await flush();
-    service.intervalJob();
+    await ClientMock.all[0].send(10);
+    await until(() => current().length === 3);
+    await start();
     expect(sources().slice(4)).toEqual(['/torrents/d']);
   });
 
@@ -116,55 +211,51 @@ describe('FtpSeedService', () => {
 
   it('should stop the transfer and start the next one when the user changes their mind', async () => {
     ['a', 'b', 'c', 'd', 'e'].forEach((f) => add(f));
-    service.intervalJob();
+    await start();
     const [client] = ClientMock.all;
-    client.step(40, 40, 100);
+    await client.send(4);
+    await until(() => partSize('a') === 4 * BLOCK);
 
     progression.switchShouldDownload(ProgressionType.TORRENT, 'a', 100, false);
-    client.step(50, 10, 100);
-    expect(client.end).toHaveBeenCalledTimes(1);
-    expect(progression.getProgressionFromPath('a')).toMatchObject({ value: 0, shouldDownload: false });
+    later(1);
+    await client.send(1);
+    await until(() => current().length === 3);
+    expect(client.end).toHaveBeenCalled();
+    expect(partSize('a')).toBe(-1);
+    expect(get('a')).toMatchObject({ value: 0, shouldDownload: false });
 
-    await flush();
-    service.intervalJob();
+    await start();
     expect(sources().slice(4)).toEqual(['/torrents/e']);
   });
 
-  it('should ignore the end of a stopped transfer', () => {
-    add('file');
-    service.intervalJob();
-    const [client] = ClientMock.all;
+  it('should remove the partial file of a download stopped while waiting', () => {
+    mkdirSync(join(root, 'downloaded'));
+    writeFileSync(local('file.part'), 'partial');
     progression.switchShouldDownload(ProgressionType.TORRENT, 'file', 100, false);
-    client.step(50, 50, 100);
-
-    // the user wants the file again, while the last chunks of the stopped transfer arrive
-    progression.switchShouldDownload(ProgressionType.TORRENT, 'file', 100, true);
-    client.step(60, 10, 100);
-    client.done(new Error('closed'));
-
-    expect(client.end).toHaveBeenCalledTimes(1);
-    expect(progression.getProgressionFromPath('file')).toMatchObject({ value: 0, shouldDownload: true });
-    expect(service.logger.error).not.toHaveBeenCalled();
-  });
-
-  it('should close the connection after a failed transfer', () => {
-    add('file');
     service.intervalJob();
-    ClientMock.all[0].done(new Error('No such file'));
-    expect(ClientMock.all[0].end).toHaveBeenCalledTimes(1);
+    expect(partSize('file')).toBe(-1);
   });
 
   it.each([
-    ['transfer', (client: ClientMock) => client.done(new Error('No such file'))],
-    ['connection', (client: ClientMock) => client.emit('error', new Error('refused'))],
-  ])('should try again after a %s error', async (_name, fail) => {
+    ['transfer', (client: ClientMock) => client.send(1, new Error('Failure'))],
+    ['connection', async (client: ClientMock) => client.emit('error', new Error('refused'))],
+  ])('should close the connection and try again after a %s error', async (_name, fail) => {
+    add('file');
+    await fail(await start());
+    await until(() => current().length === 0);
+    expect(ClientMock.all[0].end).toHaveBeenCalled();
+
+    await start();
+    expect(sources()).toEqual(['/torrents/file', '/torrents/file']);
+  });
+
+  it('should tell which file is missing on the seedbox', async () => {
+    ClientMock.openError = new Error('No such file');
     add('file');
     service.intervalJob();
-    fail(ClientMock.all[0]);
-    await flush();
-
-    service.intervalJob();
-    expect(sources()).toEqual(['/torrents/file', '/torrents/file']);
+    await until(() => current().length === 0);
+    expect(ClientMock.all[0].end).toHaveBeenCalled();
+    expect(service.logger.error).toHaveBeenCalledWith(new Error('No such file : /torrents/file'));
   });
 
   it.each([
