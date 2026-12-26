@@ -99,6 +99,13 @@ describe('FilesService', () => {
       expect(mvMock).toHaveBeenCalledWith(join(root, 'downloaded', 'a.mkv'), join(root, 'nas', 'movies', 'a.mkv'), expect.anything(), expect.anything());
     });
 
+    it('should reuse an existing directory, whatever its case and its name', async () => {
+      mvMock.mockImplementation((_source, _target, _options, callback) => callback());
+      mkdirSync(join(root, 'nas', 'series', "a$$ap $' show"));
+      await service.moveFile({ ...fileMove(), targetPath: "A$$ap $' Show/Season 1/a.mkv", targetType: MoveType.series });
+      expect(mvMock.mock.calls[0][1]).toBe(join(root, 'nas', 'series', "a$$ap $' show", 'Season 1', 'a.mkv'));
+    });
+
     it('should report an immediate error without giving the paths', async () => {
       mvMock.mockImplementation((_source, _target, _options, callback) => callback(new Error(`EACCES ${root}`)));
       await expect(service.moveFile(fileMove())).rejects.toMatchObject({ status: 500, message: 'File cannot be moved' });

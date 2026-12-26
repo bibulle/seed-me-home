@@ -9,7 +9,7 @@ import * as disk from 'diskusage';
 import { createReadStream, existsSync, lstatSync, promises, readdirSync, realpathSync, rmdirSync, Stats, statSync, unlinkSync } from 'fs';
 import { sign, verify } from 'jsonwebtoken';
 import * as mv from 'mv';
-import { basename, dirname, extname, join, resolve, sep } from 'path';
+import { basename, dirname, extname, join, resolve as resolvePath, sep } from 'path';
 import { attachmentHeader, isStrictlyInside } from './path.utils';
 
 @Injectable()
@@ -165,16 +165,16 @@ export class FilesService {
    * Move a file to the NAS. A long move goes on after the answer: use getMove to know its result.
    */
   async moveFile(fileMove: FileMove): Promise<FileMoveStatus> {
-    const target = await this._getMoveTarget(fileMove);
+    const { source, target } = await this._getMovePaths(fileMove);
 
     const id = randomUUID();
     const move = { done: false, failed: false };
     this.moves.set(id, move);
 
     const end = new Promise<void>((resolve) => {
-      mv(fileMove.sourceFullPath, target, { mkdirp: true }, (err) => {
+      mv(source, target, { mkdirp: true }, (err) => {
         if (err) {
-          this.logger.error(`cannot move "${fileMove.sourceFullPath}" to "${target}"`);
+          this.logger.error(`cannot move "${source}" to "${target}"`);
           this.logger.error(err);
         }
         move.done = true;
@@ -202,8 +202,8 @@ export class FilesService {
     return { id, done: move.done };
   }
 
-  private _getMoveTarget(fileMove: FileMove): Promise<string> {
-    return new Promise<string>((resolve, reject) => {
+  private _getMovePaths(fileMove: FileMove): Promise<{ source: string; target: string }> {
+    return new Promise((resolve, reject) => {
       //this.logger.debug(fileMove);
 
       if (!fileMove || typeof fileMove.targetPath !== 'string' || !fileMove.targetPath.trim()) {
@@ -218,16 +218,18 @@ export class FilesService {
       }
 
       // File in downloaded or Nas ?
+      let source: string;
       try {
-        fileMove.sourceFullPath = this._getAuthorizedPath(fileMove.sourceFullPath);
+        source = this._getAuthorizedPath(fileMove.sourceFullPath);
       } catch (e) {
         return reject(e);
       }
 
       // calculate target full path
-      const targetRoot = join(this._configService.get('PATH_NAS'), this._configService.get(fileMove.targetType === MoveType.series ? 'PATH_SERIES' : 'PATH_MOVIES'));
-      let fullPathTarget = join(targetRoot, fileMove.targetPath);
-      if (!isStrictlyInside(targetRoot, fullPathTarget)) {
+      const targetRoot = resolvePath(this._configService.get('PATH_NAS'), this._configService.get(fileMove.targetType === MoveType.series ? 'PATH_SERIES' : 'PATH_MOVIES'));
+      // join, as an absolute target path is relative to this directory
+      let fullPathTarget = resolvePath(join(targetRoot, fileMove.targetPath));
+      if (!fullPathTarget.startsWith(targetRoot + sep)) {
         return reject(new HttpException('Forbidden', HttpStatus.FORBIDDEN));
       }
 
@@ -243,7 +245,7 @@ export class FilesService {
       let previousFound = true;
       dirs.reverse().forEach((d0) => {
         if (previousFound) {
-          const d = d0.replace(replaced, replacer);
+          const d = d0.replace(replaced, () => replacer);
           if (!existsSync(d)) {
             // search in parent (with no case)
             previousFound = false;
@@ -257,14 +259,14 @@ export class FilesService {
           }
         }
       });
-      fullPathTarget = fullPathTarget.replace(replaced, replacer);
+      fullPathTarget = fullPathTarget.replace(replaced, () => replacer);
 
       // Between two disks, mv would erase the existing directory
-      if (existsSync(fullPathTarget) && (statSync(fullPathTarget).isDirectory() || statSync(fileMove.sourceFullPath).isDirectory())) {
+      if (existsSync(fullPathTarget) && (statSync(fullPathTarget).isDirectory() || statSync(source).isDirectory())) {
         return reject(new HttpException('Target already exists', HttpStatus.CONFLICT));
       }
 
-      resolve(fullPathTarget);
+      resolve({ source, target: fullPathTarget });
     });
   }
 
@@ -319,7 +321,7 @@ export class FilesService {
     if (typeof filePath !== 'string') {
       throw new HttpException('Bad request', HttpStatus.BAD_REQUEST);
     }
-    const requestedPath = resolve(filePath);
+    const requestedPath = resolvePath(filePath);
     const roots = this._getRoots();
 
     for (const root of roots) {
