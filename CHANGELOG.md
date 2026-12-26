@@ -2,6 +2,46 @@
 
 All notable changes to this project will be documented in this file. It is maintained by [release-please](https://github.com/googleapis/release-please) from the [Conventional Commits](https://www.conventionalcommits.org/): do not edit it by hand.
 
+## [2.1.0](https://github.com/bibulle/seed-me-home/compare/v2.0.1...v2.1.0) (2026-12-26)
+
+
+### Features
+
+* remove the direct downloads (Uptobox) ([3e4b82f](https://github.com/bibulle/seed-me-home/commit/3e4b82faa1acf6ccb9c13f7ac018f5bd3253390f))
+* remove the direct downloads (Uptobox) ([e8dca6c](https://github.com/bibulle/seed-me-home/commit/e8dca6c6a44c4b0491888943cae2bb14033ca9bf))
+* remove the direct downloads (Uptobox) ([452802b](https://github.com/bibulle/seed-me-home/commit/452802bbcf7674172db108cad17aa39a76ea01c1))
+* remove the direct downloads (Uptobox) ([5f8d392](https://github.com/bibulle/seed-me-home/commit/5f8d3928917184be73d57cc274575a35817feea1))
+* remove the direct downloads (Uptobox) ([a2efad7](https://github.com/bibulle/seed-me-home/commit/a2efad71130bc338f31e9469abd569e3dfad0d65))
+* remove the direct downloads (Uptobox) ([0b3f383](https://github.com/bibulle/seed-me-home/commit/0b3f38357bdb8c20e65d3f32b17fe33d67a82d3d))
+
+
+### Bug Fixes
+
+* let the same container restart ([3e4b82f](https://github.com/bibulle/seed-me-home/commit/3e4b82faa1acf6ccb9c13f7ac018f5bd3253390f))
+* let the same container restart ([e8dca6c](https://github.com/bibulle/seed-me-home/commit/e8dca6c6a44c4b0491888943cae2bb14033ca9bf))
+* let the same container restart ([452802b](https://github.com/bibulle/seed-me-home/commit/452802bbcf7674172db108cad17aa39a76ea01c1))
+* let the same container restart ([5f8d392](https://github.com/bibulle/seed-me-home/commit/5f8d3928917184be73d57cc274575a35817feea1))
+* let the same container restart ([a2efad7](https://github.com/bibulle/seed-me-home/commit/a2efad71130bc338f31e9469abd569e3dfad0d65))
+* let the same container restart ([0b3f383](https://github.com/bibulle/seed-me-home/commit/0b3f38357bdb8c20e65d3f32b17fe33d67a82d3d))
+* move into the directories whose name contains a dollar ([3e4b82f](https://github.com/bibulle/seed-me-home/commit/3e4b82faa1acf6ccb9c13f7ac018f5bd3253390f))
+* move into the directories whose name contains a dollar ([e8dca6c](https://github.com/bibulle/seed-me-home/commit/e8dca6c6a44c4b0491888943cae2bb14033ca9bf))
+* move into the directories whose name contains a dollar ([452802b](https://github.com/bibulle/seed-me-home/commit/452802bbcf7674172db108cad17aa39a76ea01c1))
+* move into the directories whose name contains a dollar ([5f8d392](https://github.com/bibulle/seed-me-home/commit/5f8d3928917184be73d57cc274575a35817feea1))
+* move into the directories whose name contains a dollar ([a2efad7](https://github.com/bibulle/seed-me-home/commit/a2efad71130bc338f31e9469abd569e3dfad0d65))
+* move into the directories whose name contains a dollar ([0b3f383](https://github.com/bibulle/seed-me-home/commit/0b3f38357bdb8c20e65d3f32b17fe33d67a82d3d))
+* report the real result of the moves and of the NAS status ([3e4b82f](https://github.com/bibulle/seed-me-home/commit/3e4b82faa1acf6ccb9c13f7ac018f5bd3253390f))
+* report the real result of the moves and of the NAS status ([e8dca6c](https://github.com/bibulle/seed-me-home/commit/e8dca6c6a44c4b0491888943cae2bb14033ca9bf))
+* report the real result of the moves and of the NAS status ([452802b](https://github.com/bibulle/seed-me-home/commit/452802bbcf7674172db108cad17aa39a76ea01c1))
+* report the real result of the moves and of the NAS status ([5f8d392](https://github.com/bibulle/seed-me-home/commit/5f8d3928917184be73d57cc274575a35817feea1))
+* report the real result of the moves and of the NAS status ([a2efad7](https://github.com/bibulle/seed-me-home/commit/a2efad71130bc338f31e9469abd569e3dfad0d65))
+* report the real result of the moves and of the NAS status ([0b3f383](https://github.com/bibulle/seed-me-home/commit/0b3f38357bdb8c20e65d3f32b17fe33d67a82d3d))
+* resume the interrupted downloads ([3e4b82f](https://github.com/bibulle/seed-me-home/commit/3e4b82faa1acf6ccb9c13f7ac018f5bd3253390f))
+* resume the interrupted downloads ([e8dca6c](https://github.com/bibulle/seed-me-home/commit/e8dca6c6a44c4b0491888943cae2bb14033ca9bf))
+* resume the interrupted downloads ([452802b](https://github.com/bibulle/seed-me-home/commit/452802bbcf7674172db108cad17aa39a76ea01c1))
+* resume the interrupted downloads ([5f8d392](https://github.com/bibulle/seed-me-home/commit/5f8d3928917184be73d57cc274575a35817feea1))
+* resume the interrupted downloads ([a2efad7](https://github.com/bibulle/seed-me-home/commit/a2efad71130bc338f31e9469abd569e3dfad0d65))
+* resume the interrupted downloads ([0b3f383](https://github.com/bibulle/seed-me-home/commit/0b3f38357bdb8c20e65d3f32b17fe33d67a82d3d))
+
 ## [2.0.1](https://github.com/bibulle/seed-me-home/compare/v2.0.0...v2.0.1) (2026-12-26)
 
 
