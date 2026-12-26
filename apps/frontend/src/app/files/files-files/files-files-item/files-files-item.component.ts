@@ -108,8 +108,9 @@ export class FilesFilesItemComponent implements OnInit {
     dialogRef.afterClosed().subscribe((result: FileMove) => {
       if (result) {
         //console.log(result);
+        // the error is already displayed by the service
         // eslint-disable-next-line @typescript-eslint/no-empty-function
-        this._filesFilesService.moveFile(result).then(() => {});
+        this._filesFilesService.moveFile(result).catch(() => {});
       }
     });
   }

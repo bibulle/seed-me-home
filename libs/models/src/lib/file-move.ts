@@ -9,3 +9,8 @@ export enum MoveType {
   movies,
   series,
 }
+
+export interface FileMoveStatus {
+  id: string;
+  done: boolean;
+}

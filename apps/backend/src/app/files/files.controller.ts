@@ -1,6 +1,6 @@
-import { Body, Controller, Get, Post, Query, Res, StreamableFile, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query, Res, StreamableFile, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { DownloadLink, FileMove, FilesFile, FilesStatus } from '@seed-me-home/models';
+import { DownloadLink, FileMove, FileMoveStatus, FilesFile, FilesStatus } from '@seed-me-home/models';
 import type { Response } from 'express';
 import { FilesService } from './files.service';
 
@@ -40,8 +40,14 @@ export class FilesController {
 
   @Post('move')
   @UseGuards(AuthGuard('jwt'))
-  async moveFile(@Body() fileMove: FileMove): Promise<void> {
+  async moveFile(@Body() fileMove: FileMove): Promise<FileMoveStatus> {
     return this.filesService.moveFile(fileMove);
+  }
+
+  @Get('move/:id')
+  @UseGuards(AuthGuard('jwt'))
+  getMove(@Param('id') id: string): FileMoveStatus {
+    return this.filesService.getMove(id);
   }
 
   @Post('download-link')

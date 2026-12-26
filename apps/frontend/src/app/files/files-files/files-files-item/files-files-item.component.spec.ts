@@ -199,6 +199,7 @@ describe('FilesFilesItemComponent', () => {
     expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[2].attributes['ng-reflect-value']).toBe('100');
   });
 
+  // files1 is not complete: it cannot be moved
   it('should delete file on click', () => {
     expect.assertions(5);
 
@@ -215,10 +216,10 @@ describe('FilesFilesItemComponent', () => {
     fixture.detectChanges();
     expect(fixture.debugElement.queryAll(By.css('.mat-mdc-menu-content')).length).toBe(1);
     const menuContent = fixture.debugElement.queryAll(By.css('.mat-mdc-menu-content'))[0];
-    expect(menuContent.queryAll(By.css('button')).length).toBe(2);
-    expect(menuContent.queryAll(By.css('button'))[1].nativeElement.textContent).toBe('delete_forever[this is a fake translation of file.erase]');
+    expect(menuContent.queryAll(By.css('button')).length).toBe(1);
+    expect(menuContent.queryAll(By.css('button'))[0].nativeElement.textContent).toBe('delete_forever[this is a fake translation of file.erase]');
     // remove the file
-    menuContent.queryAll(By.css('button'))[1].nativeElement.click();
+    menuContent.queryAll(By.css('button'))[0].nativeElement.click();
 
     fixture.detectChanges();
     expect(dialog.open).toHaveBeenCalled();
@@ -227,7 +228,7 @@ describe('FilesFilesItemComponent', () => {
   it('should move file on click', () => {
     expect.assertions(4);
 
-    component.file = files1;
+    component.file = { ...files1, downloaded: files1.size };
     component.removeEnable = false;
     fixture.detectChanges();
 

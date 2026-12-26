@@ -72,6 +72,7 @@ describe('API security', () => {
     ['GET', 'files_api/nas'],
     ['POST', 'files_api/remove'],
     ['POST', 'files_api/move'],
+    ['GET', 'files_api/move/id'],
     ['POST', 'files_api/download-link'],
     ['GET', 'files_api/download'],
     ['POST', 'logs'],

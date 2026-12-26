@@ -1,11 +1,12 @@
 import { HttpException, HttpStatus, Injectable, Logger, StreamableFile } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DownloadLink, FileMove, FilesFile, FilesStatus, MoveType } from '@seed-me-home/models';
+import { DownloadLink, FileMove, FileMoveStatus, FilesFile, FilesStatus, MoveType } from '@seed-me-home/models';
 import { Response } from 'express';
 
 import { ProgressionService } from '@seed-me-home/progression';
+import { randomUUID } from 'crypto';
 import * as disk from 'diskusage';
-import { createReadStream, existsSync, lstatSync, readdirSync, realpathSync, rmdirSync, stat, statSync, unlinkSync } from 'fs';
+import { createReadStream, existsSync, lstatSync, promises, readdirSync, realpathSync, rmdirSync, Stats, statSync, unlinkSync } from 'fs';
 import { sign, verify } from 'jsonwebtoken';
 import * as mv from 'mv';
 import { basename, dirname, extname, join, resolve, sep } from 'path';
@@ -16,41 +17,40 @@ export class FilesService {
   // in seconds
   private static readonly DOWNLOAD_LINK_DURATION = 5 * 60;
 
+  // in milliseconds
+  private static readonly MOVE_ANSWER_DELAY = 2000;
+  private static readonly MOVE_RESULT_DURATION = 60 * 60 * 1000;
+
   readonly logger = new Logger(FilesService.name);
+
+  private readonly moves = new Map<string, { done: boolean; failed: boolean }>();
 
   constructor(private _configService: ConfigService, private progressionService: ProgressionService) {
     this.progressionService.init(this._configService.get('PATH_PROGRESS'), this._configService.get('SEEDBOX_FTP_PATH'), this._configService.get('PATH_DOWNLOAD'));
   }
 
-  getStatus(): Promise<FilesStatus> {
-    return new Promise<FilesStatus>((resolve) => {
-      Promise.all([
-        disk.check(this.progressionService.getPathLocal()).catch((reason) => {
-          this.logger.error(reason);
-        }),
-        disk.check(this._configService.get('PATH_NAS')).catch((reason) => {
-          this.logger.error(`Not found ${resolve(this._configService.get('PATH_NAS'))}`);
-          this.logger.error(reason);
-        }),
-      ]).then((infos) => {
-        const result = {} as FilesStatus;
+  async getStatus(): Promise<FilesStatus> {
+    const [local, nas] = await Promise.all([this._checkDisk(this.progressionService.getPathLocal()), this._checkDisk(this._configService.get('PATH_NAS'))]);
+    const result = {} as FilesStatus;
 
-        if (infos[0]) {
-          result.free_disk_space_local = infos[0].free;
-          result.total_disk_space_local = infos[0].total;
-        }
-        if (infos[1]) {
-          result.free_disk_space_nas = infos[1].free;
-          result.total_disk_space_nas = infos[1].total;
-        }
+    if (local) {
+      result.free_disk_space_local = local.free;
+      result.total_disk_space_local = local.total;
+    }
+    if (nas) {
+      result.free_disk_space_nas = nas.free;
+      result.total_disk_space_nas = nas.total;
+    }
+    return result;
+  }
 
-        resolve(result);
-      });
-      //        .catch(reason => {
-      //          this.logger.error(reason);
-      //          reject(reason);
-      //        })
-    });
+  private async _checkDisk(path: string): Promise<disk.DiskUsage | undefined> {
+    try {
+      return await disk.check(path);
+    } catch (e) {
+      this.logger.error(`Cannot read the disk status of ${path}`);
+      this.logger.error(e);
+    }
   }
 
   getFilesLocal(): Promise<FilesFile> {
@@ -61,73 +61,65 @@ export class FilesService {
     return this._getFiles(this._configService.get('PATH_NAS'));
   }
 
-  private _getFiles(filePath: string, level = 0): Promise<FilesFile> {
-    return new Promise<FilesFile>((resolve, reject) => {
-      // if (level === 0) {
-      //   this.logger.debug('_getFiles '+level+' '+filePath);
-      // }
-      if (level > 20) {
-        reject('Too many levels');
+  private async _getFiles(filePath: string, level = 0): Promise<FilesFile> {
+    if (level > 20) {
+      throw new Error('Too many levels');
+    }
+
+    let stats: Stats;
+    let fullpath: string;
+    let names: string[];
+    try {
+      stats = await promises.stat(filePath);
+      fullpath = await promises.realpath(filePath);
+      names = stats.isDirectory() ? await promises.readdir(filePath) : [];
+    } catch (err) {
+      if (level > 0 && err.code === 'ENOENT') {
+        // removed, or renamed at the end of its download, since the directory was read
+        return null;
       }
-      stat(filePath, (err, stats) => {
-        if (err) {
-          this.logger.error(err);
-          return reject(new HttpException('File not found', HttpStatus.NOT_FOUND));
+      this.logger.error(err);
+      throw new HttpException('File not found', HttpStatus.NOT_FOUND);
+    }
+
+    const result: FilesFile = {
+      downloadStarted: undefined,
+      path: basename(filePath),
+      fullpath,
+      size: stats.size,
+      downloaded: stats.size,
+      isDirectory: stats.isDirectory(),
+      children: [],
+      modifiedDate: stats.mtime,
+    };
+
+    if (!result.isDirectory) {
+      const suffix = ProgressionService.PART_SUFFIX;
+      const isPart = fullpath.endsWith(suffix);
+      const progress = this.progressionService.getProgressionFromPath(isPart ? fullpath.slice(0, -suffix.length) : fullpath);
+      if (progress) {
+        result.size = +progress.size;
+        result.downloaded = progress.value;
+        result.downloadStarted = progress.downloadStarted;
+        if (isPart) {
+          result.path = basename(filePath, suffix);
         }
+      }
+      return result;
+    }
 
-        //this.logger.debug(stats);
-
-        const result: FilesFile = {
-          downloadStarted: undefined,
-          path: basename(filePath),
-          fullpath: realpathSync(filePath),
-          size: stats.size,
-          downloaded: stats.size,
-          isDirectory: stats.isDirectory(),
-          children: [],
-          modifiedDate: stats.mtime,
-        };
-
-        if (!result.isDirectory) {
-          const progress = this.progressionService.getProgressionFromPath(result.fullpath);
-          if (progress) {
-            result.size = +progress.size;
-            result.downloaded = progress.value;
-            result.downloadStarted = progress.downloadStarted;
-          }
-          //this.logger.debug(result);
-          resolve(result);
-        } else {
-          result.size = 0;
-          result.downloaded = 0;
-          const promises = [];
-          readdirSync(filePath).forEach((child) => {
-            //console.log(path.join(root, child));
-            if (!child.startsWith('.')) {
-              promises.push(this._getFiles(join(filePath, child), level + 1));
-            }
-          });
-          Promise.all(promises)
-            .then((children) => {
-              result.children = children;
-
-              result.children.forEach((child) => {
-                result.size += child.size;
-                result.downloaded += child.downloaded;
-                if (!result.downloadStarted || (child.downloadStarted && child.downloadStarted.getTime() < result.downloadStarted.getTime())) {
-                  result.downloadStarted = child.downloadStarted;
-                }
-              });
-              //console.log(children);
-              //this.logger.debug(result);
-              resolve(result);
-            })
-            .catch((raison) => {
-              reject(raison);
-            });
-        }
-      });
+    const children = await Promise.all(names.filter((name) => !name.startsWith('.')).map((name) => this._getFiles(join(filePath, name), level + 1)));
+    result.children = children.filter((child) => child);
+    result.size = 0;
+    result.downloaded = 0;
+    result.children.forEach((child) => {
+      result.size += child.size;
+      result.downloaded += child.downloaded;
+      if (!result.downloadStarted || (child.downloadStarted && child.downloadStarted.getTime() < result.downloadStarted.getTime())) {
+        result.downloadStarted = child.downloadStarted;
+      }
     });
+    return result;
   }
 
   removeFile(fullPath: string): Promise<void> {
@@ -169,8 +161,49 @@ export class FilesService {
     }
   }
 
-  moveFile(fileMove: FileMove) {
-    return new Promise<void>((resolve, reject) => {
+  /**
+   * Move a file to the NAS. A long move goes on after the answer: use getMove to know its result.
+   */
+  async moveFile(fileMove: FileMove): Promise<FileMoveStatus> {
+    const target = await this._getMoveTarget(fileMove);
+
+    const id = randomUUID();
+    const move = { done: false, failed: false };
+    this.moves.set(id, move);
+
+    const end = new Promise<void>((resolve) => {
+      mv(fileMove.sourceFullPath, target, { mkdirp: true }, (err) => {
+        if (err) {
+          this.logger.error(`cannot move "${fileMove.sourceFullPath}" to "${target}"`);
+          this.logger.error(err);
+        }
+        move.done = true;
+        move.failed = !!err;
+        setTimeout(() => this.moves.delete(id), FilesService.MOVE_RESULT_DURATION).unref();
+        resolve();
+      });
+    });
+
+    let timer: NodeJS.Timeout;
+    await Promise.race([end, new Promise((resolve) => (timer = setTimeout(resolve, FilesService.MOVE_ANSWER_DELAY)))]);
+    clearTimeout(timer);
+
+    return this.getMove(id);
+  }
+
+  getMove(id: string): FileMoveStatus {
+    const move = this.moves.get(id);
+    if (!move) {
+      throw new HttpException('Move not found', HttpStatus.NOT_FOUND);
+    }
+    if (move.failed) {
+      throw new HttpException('File cannot be moved', HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+    return { id, done: move.done };
+  }
+
+  private _getMoveTarget(fileMove: FileMove): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
       //this.logger.debug(fileMove);
 
       if (!fileMove || typeof fileMove.targetPath !== 'string' || !fileMove.targetPath.trim()) {
@@ -226,28 +259,12 @@ export class FilesService {
       });
       fullPathTarget = fullPathTarget.replace(replaced, replacer);
 
-      // Move it
-      // eslint-disable-next-line @typescript-eslint/no-this-alias
-      const that = this;
-      let mvDone = false;
-      mv(fileMove.sourceFullPath, fullPathTarget, { mkdirp: true }, function (err) {
-        if (err) {
-          that.logger.error('cannot move "' + fileMove.sourceFullPath + '" to "' + fullPathTarget + '"');
-          that.logger.error(err);
-          mvDone = true;
-          return reject(new HttpException(err, HttpStatus.INTERNAL_SERVER_ERROR));
-        }
-        if (!mvDone) {
-          mvDone = true;
-          resolve();
-        }
-      });
-      setTimeout(() => {
-        if (!mvDone) {
-          mvDone = true;
-          resolve();
-        }
-      }, 2000);
+      // Between two disks, mv would erase the existing directory
+      if (existsSync(fullPathTarget) && (statSync(fullPathTarget).isDirectory() || statSync(fileMove.sourceFullPath).isDirectory())) {
+        return reject(new HttpException('Target already exists', HttpStatus.CONFLICT));
+      }
+
+      resolve(fullPathTarget);
     });
   }
 

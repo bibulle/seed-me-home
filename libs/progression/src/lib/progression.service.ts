@@ -9,6 +9,9 @@ export class ProgressionService {
 
   static readonly SIZE_LIMIT_DOWNLOAD = 5 * 1024 * 1024 * 1024;
 
+  /** Added to the name of the files being downloaded */
+  static readonly PART_SUFFIX = '.part';
+
   private _pathProgress: string;
   private _seedboxFtppath: string;
   private _pathDowload: string;

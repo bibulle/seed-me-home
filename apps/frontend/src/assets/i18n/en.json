@@ -67,6 +67,9 @@
   "Service Unavailable": "Cannot join Backend",
   "not_administrator": "You are not an administrator",
 
+  "File cannot be moved": "The file cannot be moved",
+  "Move not found": "The move is no longer followed: check the file on the NAS",
+  "Target already exists": "A folder or a file with this name already exists on the NAS",
   "Nas not found": "Nas directory not found",
   "Local not found": "Local directory not found"
 }

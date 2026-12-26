@@ -602,6 +602,49 @@ describe('FilesFilesComponent', () => {
     expect(component.sortDirection).toBe('asc');
     expect(component.filesFiles.children[0].downloaded).toBe(10000);
   });
+
+  describe('refresh', () => {
+    const file = (name: string, day: number, more = {}): FilesFile => ({
+      path: name,
+      fullpath: `/downloaded/${name}`,
+      size: 100,
+      downloaded: 10,
+      isDirectory: false,
+      modifiedDate: new Date(2020, 1, day),
+      downloadStarted: undefined,
+      children: [],
+      ...more,
+    });
+    const root = (...children: FilesFile[]) => file('downloaded', 1, { isDirectory: true, children });
+
+    beforeEach(() => {
+      component.filesFiles = undefined;
+      component.filePath = FilePath.Local;
+      fixture.detectChanges();
+    });
+
+    it('should never turn a displayed file into another one', () => {
+      filesFilesService.files$.next(root(file('a', 1), file('b', 2)));
+      const [b, a] = component.filesFiles.children;
+
+      filesFilesService.files$.next(root(file('a', 1, { downloaded: 50 }), file('b', 2), file('new', 3)));
+      expect(component.filesFiles.children.map((f) => f.path)).toEqual(['new', 'b', 'a']);
+      expect(component.filesFiles.children[1]).toBe(b);
+      expect(component.filesFiles.children[2]).toBe(a);
+      expect([b.path, a.path, a.downloaded]).toEqual(['b', 'a', 50]);
+
+      filesFilesService.files$.next(root(file('a', 1)));
+      expect(component.filesFiles.children).toEqual([a]);
+      expect(b.fullpath).toBe('/downloaded/b');
+    });
+
+    it('should update the start of the download, used for the remaining time', () => {
+      const downloadStarted = new Date(2020, 2, 1);
+      filesFilesService.files$.next(root(file('a', 1)));
+      filesFilesService.files$.next(root(file('a', 1, { downloadStarted })));
+      expect(component.filesFiles.children[0].downloadStarted).toBe(downloadStarted);
+    });
+  });
 });
 
 class FilesFilesServiceMock {

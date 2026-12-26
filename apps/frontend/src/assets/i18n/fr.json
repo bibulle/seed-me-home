@@ -67,6 +67,9 @@
   "Service Unavailable": "Impossible de joindre le backend",
   "not_administrator": "Vous n'êtes pas administrateur.",
 
+  "File cannot be moved": "Impossible de déplacer le fichier",
+  "Move not found": "Suivi du déplacement perdu : vérifiez le fichier sur le NAS",
+  "Target already exists": "Un dossier ou un fichier du même nom existe déjà sur le NAS",
   "Nas not found": "Répertoire NAS non trouvé",
   "Local not found": "Répertoire local non trouvé"
 }
