@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. It is maintained by [release-please](https://github.com/googleapis/release-please) from the [Conventional Commits](https://www.conventionalcommits.org/): do not edit it by hand.
 
+## [2.2.0](https://github.com/bibulle/seed-me-home/compare/v2.1.0...v2.2.0) (2026-12-26)
+
+
+### Features
+
+* run on Node 24 (LTS) with an image nine times smaller ([48dc929](https://github.com/bibulle/seed-me-home/commit/48dc929c255b24c1a0fa4b2e421574d9f85b009f))
+* run on Node 24 (LTS) with an image nine times smaller ([8d44607](https://github.com/bibulle/seed-me-home/commit/8d44607ed932fd872d5174d6c3a9b89502656824))
+
 ## [2.1.0](https://github.com/bibulle/seed-me-home/compare/v2.0.1...v2.1.0) (2026-12-26)
 
 
