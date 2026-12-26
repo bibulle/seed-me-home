@@ -141,6 +141,16 @@ describe('API security', () => {
     expect(existsSync(nas)).toBe(true);
   });
 
+  it('should not tell if a file exists outside the directories', async () => {
+    for (const fullpath of [join(root, 'nas-private', 'private.txt'), join(root, 'nas-private', 'missing.txt')]) {
+      expect((await call('POST', 'files_api/download-link', token(true), { fullpath })).status).toBe(403);
+      expect((await call('POST', 'files_api/remove', token(true), { fullpath })).status).toBe(403);
+      expect((await call('POST', 'files_api/move', token(true), { sourceFullPath: fullpath, targetPath: 'a.mkv', targetType: 0 })).status).toBe(403);
+    }
+    expect((await call('POST', 'files_api/remove', token(true), { fullpath: join(nas, 'missing.txt') })).status).toBe(404);
+    expect((await call('POST', 'files_api/remove', token(true), {})).status).toBe(400);
+  });
+
   it('should still remove a file', async () => {
     expect((await call('POST', 'files_api/remove', token(false), { fullpath: join(root, 'downloaded', 'new.mkv') })).status).toBe(201);
     expect(existsSync(join(root, 'downloaded', 'new.mkv'))).toBe(false);
