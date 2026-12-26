@@ -69,21 +69,17 @@ export class FilesFilesComponent implements OnInit, OnDestroy {
     trg.downloaded = src.downloaded;
     trg.isDirectory = src.isDirectory;
     trg.modifiedDate = src.modifiedDate;
+    trg.downloadStarted = src.downloadStarted;
 
-    const toBeDeleted: number[] = [];
-    const maxIndex = Math.max(trg.children.length, src.children.length);
-    for (let i = 0; i < maxIndex; i++) {
-      if (i < src.children.length && i < trg.children.length) {
-        this.mergeFiles(trg.children[i], src.children[i]);
-      } else if (i >= trg.children.length) {
-        trg.children.push(src.children[i]);
-      } else {
-        toBeDeleted.push(i);
+    // A displayed file must stay the same file: it may be open, or waiting for a confirmation
+    const known = new Map(trg.children.map((child) => [child.fullpath, child]));
+    trg.children = src.children.map((child) => {
+      const displayed = known.get(child.fullpath);
+      if (!displayed) {
+        return child;
       }
-    }
-
-    toBeDeleted.reverse().forEach((i) => {
-      trg.children.splice(i, 1);
+      this.mergeFiles(displayed, child);
+      return displayed;
     });
   }
 

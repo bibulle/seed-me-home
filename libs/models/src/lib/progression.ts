@@ -1,8 +1,6 @@
 export class Progression {
   type: ProgressionType;
-  fullPath?: string;
-  name?: string;
-  url?: string;
+  fullPath: string;
   value: number;
   size: number;
   progress: number;
@@ -12,5 +10,4 @@ export class Progression {
 
 export enum ProgressionType {
   TORRENT = 'torrent',
-  DIRECT = 'direct',
 }

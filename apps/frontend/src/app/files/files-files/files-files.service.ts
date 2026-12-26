@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { ApiReturn, DownloadLink, FileMove, FilesFile, MoveType } from '@seed-me-home/models';
+import { ApiReturn, DownloadLink, FileMove, FileMoveStatus, FilesFile, MoveType } from '@seed-me-home/models';
 import { NGXLogger } from 'ngx-logger';
-import { Observable, ReplaySubject, Subject } from 'rxjs';
+import { firstValueFrom, Observable, ReplaySubject, Subject } from 'rxjs';
 import { String } from 'typescript-string-operations';
 import { NotificationService } from '../../notification/notification.service';
 import { RefreshService } from '../../refresh/refresh.service';
@@ -13,6 +13,7 @@ import { FilesCleanerService } from '../files-cleaner/files-cleaner.service';
 })
 export class FilesFilesService {
   private static REFRESH_EVERY = 21 * 1000;
+  private static MOVE_CHECK_EVERY = 2 * 1000;
   private static _refreshIsRunning = false;
 
   API_URL_LOCAL = '/api/files_api/local';
@@ -188,22 +189,34 @@ export class FilesFilesService {
     });
   }
 
-  moveFile(result: FileMove): Promise<void> {
-    return new Promise<void>((resolve, reject) => {
-      this.httpClient
-        .post(this.API_URL_MOVE, result)
-        .toPromise()
-        .then(() => {
-          //this.logger.debug('moveFile OK');
-          this._forceRefreshFiles();
-          resolve();
-        })
-        .catch((error) => {
-          //this.logger.debug('moveFile KO');
-          this._notificationService.handleError(error);
-          reject(error);
-        });
-    });
+  /**
+   * Move a file, and wait for the real end of the move
+   */
+  async moveFile(result: FileMove): Promise<void> {
+    try {
+      const answer = await firstValueFrom(this.httpClient.post<ApiReturn>(this.API_URL_MOVE, result));
+      await this._waitForMove(answer.data as FileMoveStatus);
+    } catch (error) {
+      this._notificationService.handleError(error);
+      throw error;
+    } finally {
+      this._forceRefreshFiles();
+    }
+  }
+
+  private async _waitForMove(move: FileMoveStatus) {
+    while (move && !move.done) {
+      await new Promise((resolve) => setTimeout(resolve, FilesFilesService.MOVE_CHECK_EVERY));
+      try {
+        const answer = await firstValueFrom(this.httpClient.get<ApiReturn>(`${this.API_URL_MOVE}/${move.id}`));
+        move = answer.data as FileMoveStatus;
+      } catch (error) {
+        // the backend cannot be reached for now: the move may still be running
+        if (![0, 502, 503, 504].includes(error.status)) {
+          throw error;
+        }
+      }
+    }
   }
 
   calculateTrgPath(sourcePath: string, sourceFullPath: string): FileMove {

@@ -43,6 +43,9 @@ export class NavBarComponent implements OnInit, OnDestroy {
   updateNeeded = false;
   private _currentVersionChangedSubscription: Subscription;
 
+  private _hasTorrent = false;
+  private _currentEnvironmentSubscription: Subscription;
+
   constructor(private _router: Router, private _userService: UserService, private _envService: EnvironmentService, private _notificationService: NotificationService) {
     this._router.events.subscribe((data) => {
       //console.log(data.constructor.name);
@@ -69,9 +72,21 @@ export class NavBarComponent implements OnInit, OnDestroy {
         this._notificationService.error('update-needed | translate');
       }
     });
+    // received again with each answer of the backend
+    this._currentEnvironmentSubscription = this._envService.environmentChangedObservable().subscribe((environment) => {
+      if (this._hasTorrent !== environment.hasTorrent) {
+        this._hasTorrent = environment.hasTorrent;
+        if (this.user) {
+          this.calculateMenus();
+        }
+      }
+    });
   }
 
   ngOnDestroy(): void {
+    if (this._currentEnvironmentSubscription) {
+      this._currentEnvironmentSubscription.unsubscribe();
+    }
     if (this._currentUserSubscription) {
       this._currentUserSubscription.unsubscribe();
     }
@@ -97,14 +112,14 @@ export class NavBarComponent implements OnInit, OnDestroy {
     }[] = [];
     if (this._userService.isAuthenticate()) {
       this._router.config.forEach((obj) => {
-        if (!obj.redirectTo && obj.data && obj.data['menu'] && (!obj.data['onlyAdmin'] || this.user.isAdmin)) {
+        if (!obj.redirectTo && obj.data && obj.data['menu'] && (!obj.data['onlyAdmin'] || this.user.isAdmin) && (!obj.data['onlyTorrent'] || this._hasTorrent)) {
           if (obj.data['right']) {
             newLinksRight.push({
               path: obj.path,
               label: obj.data['label'],
               icon: obj.data['icon'],
               iconType: obj.data['iconType'],
-              selected: false,
+              selected: '/' + obj.path === this._router.url,
             });
           } else {
             newLinksLeft.push({
@@ -112,7 +127,7 @@ export class NavBarComponent implements OnInit, OnDestroy {
               label: obj.data['label'],
               icon: obj.data['icon'],
               iconType: obj.data['iconType'],
-              selected: false,
+              selected: '/' + obj.path === this._router.url,
             });
           }
         }

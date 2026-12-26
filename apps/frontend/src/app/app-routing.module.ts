@@ -25,6 +25,7 @@ const routes: Routes = [
       iconType: 'icon',
       icon: 'home',
       onlyAdmin: true,
+      onlyTorrent: true,
     },
   },
   {

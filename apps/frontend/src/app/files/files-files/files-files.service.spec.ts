@@ -312,6 +312,46 @@ describe('FilesFilesService', () => {
     });
   });
 
+  describe('moveFile, when it takes time', () => {
+    const fileMove = { sourceFullPath: '/downloaded/a.mkv', sourcePath: 'a.mkv', targetPath: 'a.mkv', targetType: MoveType.movies };
+    const state = jest.fn();
+
+    beforeEach(async () => {
+      state.mockReset();
+      service.moveFile(fileMove).then(
+        () => state('moved'),
+        () => state('failed')
+      );
+      httpMock.expectOne(service.API_URL_MOVE).flush({ data: { id: '12', done: false } });
+      await flushPromises();
+    });
+
+    const nextAnswer = async (answer, options = {}) => {
+      jest.advanceTimersByTime(2000);
+      await flushPromises();
+      httpMock.expectOne(`${service.API_URL_MOVE}/12`).flush(answer, options);
+      await flushPromises();
+    };
+
+    it('should wait for the real end', async () => {
+      await nextAnswer({ data: { id: '12', done: false } });
+      await nextAnswer(null, { status: 504, statusText: 'Gateway Timeout' });
+      expect(state).not.toHaveBeenCalled();
+
+      await nextAnswer({ data: { id: '12', done: true } });
+      expect(state.mock.calls).toEqual([['moved']]);
+    });
+
+    it('should show the error of a move which fails later', async () => {
+      const handleError = jest.spyOn(notificationService, 'handleError').mockImplementation();
+      await nextAnswer({ data: { id: '12', done: false } });
+      await nextAnswer({ message: 'File cannot be moved' }, { status: 500, statusText: 'Internal Server Error' });
+
+      expect(state.mock.calls).toEqual([['failed']]);
+      expect(handleError).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('getDownloadUrl', () => {
     it('should return the temporary url given by the backend', async () => {
       const result = service.getDownloadUrl('/nas/film.mkv');

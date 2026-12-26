@@ -31,7 +31,6 @@ export class EnvironmentInterceptor implements NestInterceptor {
         env = {
           version: env.version,
           hasTorrent: this._configService.get('SEEDBOX_MODE') !== undefined,
-          hasDirectDownload: this._configService.get('DIRECT_DOWNLOAD_MODE') !== undefined,
         };
         // add environement
         data.environement = env;
