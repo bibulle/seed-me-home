@@ -14,8 +14,7 @@
     flex: 1 1 80%;
     flex-direction: column;
   }
-  seed-me-home-rtorrent-torrents,
-  seed-me-home-direct-download {
+  seed-me-home-rtorrent-torrents {
     padding: 0.5em;
   }
 
@@ -25,8 +24,7 @@
     seed-me-home-rtorrent-status {
       flex: 1 1 100%;
     }
-    seed-me-home-rtorrent-torrents,
-    seed-me-home-direct-download {
+    seed-me-home-rtorrent-torrents {
       flex: 1 1 100%;
     }
   }

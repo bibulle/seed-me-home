@@ -82,9 +82,7 @@ export class FtpSeedService {
         if (ret !== 0) {
           return ret;
         } else {
-          const nameA = a.fullPath ? a.fullPath : a.url;
-          const nameB = b.fullPath ? b.fullPath : b.url;
-          return nameA.localeCompare(nameB);
+          return a.fullPath.localeCompare(b.fullPath);
         }
       });
 

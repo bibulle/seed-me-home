@@ -1,6 +1,8 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SeedsComponent } from './seeds.component';
+import { Environment } from '@seed-me-home/models';
+import { EnvironmentService } from '../utils/env/environment.service';
 import { TranslateModule } from '@ngx-translate/core';
 import { RtorrentStatusModule } from './rtorrent-status/rtorrent-status.component';
 import { NotificationModule } from '../notification/notification.service';
@@ -26,5 +28,15 @@ describe('SeedsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should tell when there is no seedbox', () => {
+    expect(fixture.nativeElement.querySelector('.no-seedbox')).toBeNull();
+
+    TestBed.inject(EnvironmentService).setEnvironement(new Environment(false));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.no-seedbox')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('seed-me-home-rtorrent-torrents')).toBeNull();
   });
 });

@@ -48,20 +48,6 @@ describe('ProgressionService', () => {
     expect(service.getProgressionFromPath(service.getAll()[0]).value).toBe(25);
   });
 
-  it('should save, read and remove an url progression', () => {
-    const url = new URL('https://example.com/abc');
-    service.setProgression(ProgressionType.DIRECT, url.toString(), 0, undefined, undefined, 'film.mkv');
-
-    expect(service.getProgressionFromUrl(url)).toMatchObject({ type: ProgressionType.DIRECT, url: url.toString(), name: 'film.mkv', shouldDownload: true });
-
-    // the name is kept by the next updates
-    service.setProgression(ProgressionType.DIRECT, url.toString(), 10, 100, undefined);
-    expect(service.getProgressionFromUrl(url)).toMatchObject({ name: 'film.mkv', progress: 10 });
-
-    service.removeProgressionFromUrl(url);
-    expect(service.getProgressionFromUrl(url)).toBeNull();
-  });
-
   it.each([
     [5 * GB - 1, true],
     [5 * GB, false],

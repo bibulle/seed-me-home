@@ -76,7 +76,6 @@ describe('API security', () => {
     ['GET', 'files_api/download'],
     ['POST', 'logs'],
     ['GET', 'rtorrent/torrents'],
-    ['GET', 'direct/direct-downloads'],
   ])('%s %s should refuse anonymous users and forged tokens', async (method, url) => {
     expect((await call(method, url)).status).toBe(401);
     expect((await call(method, url, token(true, 'another secret'))).status).toBe(401);
@@ -89,16 +88,12 @@ describe('API security', () => {
     ['PUT', 'rtorrent/torrents/hash/start'],
     ['PUT', 'rtorrent/torrents/hash/shouldDownload/true'],
     ['DELETE', 'rtorrent/torrents/hash'],
-    ['GET', 'direct/direct-downloads'],
-    ['POST', 'direct/add'],
-    ['POST', 'direct/remove'],
   ])('%s %s should be for administrators only', async (method, url) => {
     expect((await call(method, url, token(false))).status).toBe(403);
   });
 
   it('should accept administrators on admin routes', async () => {
     expect((await call('GET', 'rtorrent/torrents', token(true))).status).toBe(200);
-    expect((await call('GET', 'direct/direct-downloads', token(true))).status).toBe(200);
   });
 
   it('should not give details on the public health route', async () => {

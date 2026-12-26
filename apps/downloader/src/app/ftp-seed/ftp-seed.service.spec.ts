@@ -2,7 +2,7 @@ import { ConfigService } from '@nestjs/config';
 import { ProgressionType } from '@seed-me-home/models';
 import { ProgressionService } from '@seed-me-home/progression';
 import { EventEmitter } from 'events';
-import { existsSync, mkdtempSync, rmSync } from 'fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { FtpSeedService } from './ftp-seed.service';
@@ -107,7 +107,8 @@ describe('FtpSeedService', () => {
   it('should ignore the files which are done, refused or not on the seedbox', () => {
     add('done', 100);
     progression.switchShouldDownload(ProgressionType.TORRENT, 'refused', 100, false);
-    progression.setProgression(ProgressionType.DIRECT, 'https://example.com/abc', 0, 100, undefined);
+    // left by the direct downloads, removed in 2.1.0
+    writeFileSync(join(root, 'progress', 'old.progress'), JSON.stringify({ type: 'direct', url: 'https://example.com/abc', value: 0, progress: 0, shouldDownload: true }));
 
     service.intervalJob();
     expect(ClientMock.all).toEqual([]);

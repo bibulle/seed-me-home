@@ -1,18 +1,19 @@
 import { waitForAsync, ComponentFixture, inject, TestBed } from '@angular/core/testing';
 
 import { NavBarComponent, NavBarModule } from './nav-bar.component';
+import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { APP_BASE_HREF } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DefaultLangChangeEvent, LangChangeEvent, TranslateService, TranslationChangeEvent } from '@ngx-translate/core';
-import { Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
 import { EventEmitter } from '@angular/core';
 import { AuthGuard } from '../authent/auth.guard';
 import { NGXLogger } from 'ngx-logger';
 import { NGXLoggerMock } from 'ngx-logger/testing';
 import { Config, UserService } from '../user/user.service';
-import { User } from '@seed-me-home/models';
+import { Environment, User } from '@seed-me-home/models';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer, HAMMER_LOADER } from '@angular/platform-browser';
 import { EnvironmentService } from '../utils/env/environment.service';
@@ -109,6 +110,19 @@ describe('NavBarComponent', () => {
     expect(compiled.querySelectorAll('.nav-bar-header a')[2].textContent).toContain('folder[this is a fake translation of label.files]');
   });
 
+  it('should hide SEEDS without seedbox, and keep the current page selected', async () => {
+    const links = () => component.linksLeft.map((l) => [l.path, l.selected]);
+    await fixture.ngZone.run(() => TestBed.inject(Router).navigateByUrl('/files'));
+    userService.user$.next({ isAdmin: true } as User);
+    expect(links()).toEqual([
+      ['seeds', false],
+      ['files', true],
+    ]);
+
+    environmentService.environment$.next(new Environment(false));
+    expect(links()).toEqual([['files', true]]);
+  });
+
   it('navigate to a button and it become accent', waitForAsync(() => {
     const compiled = fixture.debugElement.nativeElement;
 
@@ -182,6 +196,10 @@ class UserServiceMock {
 }
 class EnvironmentServiceMock {
   versionChanged$: Subject<boolean> = new Subject<boolean>();
+  environment$ = new BehaviorSubject<Environment>(new Environment());
+  environmentChangedObservable(): Observable<Environment> {
+    return this.environment$;
+  }
   //noinspection JSUnusedGlobalSymbols
   versionChangedObservable(): Observable<boolean> {
     return this.versionChanged$;

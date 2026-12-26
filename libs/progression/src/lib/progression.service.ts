@@ -57,14 +57,6 @@ export class ProgressionService {
     });
   }
 
-  removeProgressionFromUrl(url: URL) {
-    const fullPath = this.cleanFullFileName(url.toString());
-
-    const fileTrg = this._getProgressionFileName(fullPath);
-
-    unlinkSync(fileTrg);
-  }
-
   getPathLocal() {
     return join(__dirname, '../../..');
   }
@@ -91,12 +83,8 @@ export class ProgressionService {
     }
   }
 
-  getProgressionFromUrl(url: URL): Progression {
-    return this.getProgressionFromPath(url.toString());
-  }
-
-  setProgression(type: ProgressionType, fullPathOrUrl: string, value: number, size: number, downloadStarted: Date, name?: string) {
-    const previous = this.getProgressionFromPath(fullPathOrUrl);
+  setProgression(type: ProgressionType, fullPath: string, value: number, size: number, downloadStarted: Date) {
+    const previous = this.getProgressionFromPath(fullPath);
 
     const obj: Progression = {
       type: type,
@@ -104,13 +92,11 @@ export class ProgressionService {
       size: size,
       progress: Math.round((100 * value) / Math.max(1, size)),
       shouldDownload: previous ? previous.shouldDownload : !size || size < ProgressionService.SIZE_LIMIT_DOWNLOAD,
-      fullPath: type === ProgressionType.TORRENT ? fullPathOrUrl : undefined,
-      url: type === ProgressionType.DIRECT ? fullPathOrUrl : undefined,
-      name: name ? name : previous ? previous.name : undefined,
+      fullPath: fullPath,
       downloadStarted: downloadStarted,
     };
 
-    this._saveProgression(fullPathOrUrl, obj);
+    this._saveProgression(fullPath, obj);
   }
 
   switchShouldDownload(type: ProgressionType, fullPath: string, size: number, should: boolean) {
