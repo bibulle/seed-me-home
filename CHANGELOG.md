@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. It is maintained by [release-please](https://github.com/googleapis/release-please) from the [Conventional Commits](https://www.conventionalcommits.org/): do not edit it by hand.
 
+## [2.0.0](https://github.com/bibulle/seed-me-home/compare/v1.4.5...v2.0.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* AUTHENT_JWT_SECRET is mandatory. USERS_AUTHORIZED and USERS_ADMIN must contain Google emails or account ids.
+
+### Bug Fixes
+
+* check the requested path before any disk access ([a483e34](https://github.com/bibulle/seed-me-home/commit/a483e341be3e75d921ceb10d1dae15ea65f10d99))
+* enforce authentication and authorization in the backend ([cc22411](https://github.com/bibulle/seed-me-home/commit/cc22411b77843a0b63280b415316be1d63d2b9f0))
+
 ### [1.4.5](https://github.com/bibulle/seed-me-home/compare/v1.4.4...v1.4.5) (2023-03-22)
 
 
