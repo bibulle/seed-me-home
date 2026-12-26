@@ -151,6 +151,7 @@ export class FtpSeedService {
         conn.sftp((err1, sftp) => {
           if (err1) {
             this.logger.error(err1);
+            conn.end();
             return reject(err1);
           }
 
@@ -168,6 +169,7 @@ export class FtpSeedService {
           });
 
           const downloadStarted = new Date();
+          let stopped = false;
 
           sftp.fastGet(
             fileSrc,
@@ -178,23 +180,33 @@ export class FtpSeedService {
                 this.logger.debug(msg);
               },
               step: (total_transferred: number, chunk: number, total: number) => {
+                if (stopped) {
+                  // last chunks received while the connection is closing
+                  return;
+                }
                 const progress = that.progressionService.getProgressionFromPath(fullPath);
                 if (!progress.shouldDownload) {
                   this.logger.log('Asked to stop downloading : ' + fullPath);
                   that.progressionService.setProgression(ProgressionType.TORRENT, fullPath, 0, total, undefined);
-                  sftp.end();
+                  // fastGet never calls back once interrupted: end the download here to free its slot
+                  stopped = true;
+                  conn.end();
+                  collect();
                 } else {
                   that.progressionService.setProgression(ProgressionType.TORRENT, fullPath, total_transferred, total, downloadStarted);
                 }
               },
             },
             (err2: Error) => {
+              if (stopped) {
+                return;
+              }
               if (err2) {
                 if (err2.message === 'No such file') {
                   err2.message = 'No such file : ' + fileSrc;
                 }
                 this.logger.error(err2.stack);
-                return reject(err2);
+                reject(err2);
               }
               conn.end();
             }

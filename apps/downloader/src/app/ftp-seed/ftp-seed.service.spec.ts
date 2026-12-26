@@ -15,7 +15,6 @@ class ClientMock extends EventEmitter {
   target: string;
   step: (transferred: number, chunk: number, total: number) => void;
   done: (err?: Error) => void;
-  sftpEnd = jest.fn();
 
   connect(config) {
     ClientMock.all.push(this);
@@ -24,13 +23,10 @@ class ClientMock extends EventEmitter {
   }
   sftp(callback) {
     callback(null, {
-      end: this.sftpEnd,
       fastGet: (source, target, options, done) => Object.assign(this, { source, target, step: options.step, done }),
     });
   }
-  end() {
-    this.emit('end');
-  }
+  end = jest.fn(() => this.emit('end'));
 }
 jest.mock('ssh2', () => ({
   get Client() {
@@ -117,17 +113,44 @@ describe('FtpSeedService', () => {
     expect(ClientMock.all).toEqual([]);
   });
 
-  it('should stop the transfer when the user changes their mind', () => {
-    add('file');
+  it('should stop the transfer and start the next one when the user changes their mind', async () => {
+    ['a', 'b', 'c', 'd', 'e'].forEach((f) => add(f));
     service.intervalJob();
     const [client] = ClientMock.all;
     client.step(40, 40, 100);
 
-    progression.switchShouldDownload(ProgressionType.TORRENT, 'file', 100, false);
+    progression.switchShouldDownload(ProgressionType.TORRENT, 'a', 100, false);
     client.step(50, 10, 100);
+    expect(client.end).toHaveBeenCalledTimes(1);
+    expect(progression.getProgressionFromPath('a')).toMatchObject({ value: 0, shouldDownload: false });
 
-    expect(client.sftpEnd).toHaveBeenCalled();
-    expect(progression.getProgressionFromPath('file')).toMatchObject({ value: 0, shouldDownload: false });
+    await flush();
+    service.intervalJob();
+    expect(sources().slice(4)).toEqual(['/torrents/e']);
+  });
+
+  it('should ignore the end of a stopped transfer', () => {
+    add('file');
+    service.intervalJob();
+    const [client] = ClientMock.all;
+    progression.switchShouldDownload(ProgressionType.TORRENT, 'file', 100, false);
+    client.step(50, 50, 100);
+
+    // the user wants the file again, while the last chunks of the stopped transfer arrive
+    progression.switchShouldDownload(ProgressionType.TORRENT, 'file', 100, true);
+    client.step(60, 10, 100);
+    client.done(new Error('closed'));
+
+    expect(client.end).toHaveBeenCalledTimes(1);
+    expect(progression.getProgressionFromPath('file')).toMatchObject({ value: 0, shouldDownload: true });
+    expect(service.logger.error).not.toHaveBeenCalled();
+  });
+
+  it('should close the connection after a failed transfer', () => {
+    add('file');
+    service.intervalJob();
+    ClientMock.all[0].done(new Error('No such file'));
+    expect(ClientMock.all[0].end).toHaveBeenCalledTimes(1);
   });
 
   it.each([
