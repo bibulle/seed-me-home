@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. It is maintained by [release-please](https://github.com/googleapis/release-please) from the [Conventional Commits](https://www.conventionalcommits.org/): do not edit it by hand.
 
+## [2.0.1](https://github.com/bibulle/seed-me-home/compare/v2.0.0...v2.0.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* free the download slot when a torrent transfer is stopped ([d2c75ad](https://github.com/bibulle/seed-me-home/commit/d2c75ad2a4835e78c7f6fb9abcd975b292de847e))
+* free the download slot when a torrent transfer is stopped ([fd04e4e](https://github.com/bibulle/seed-me-home/commit/fd04e4e612883ad3fba3e9f6facdfcb0a3f0de7f))
+
 ## [2.0.0](https://github.com/bibulle/seed-me-home/compare/v1.4.5...v2.0.0) (2026-12-26)
 
 
