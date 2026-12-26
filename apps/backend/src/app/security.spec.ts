@@ -9,7 +9,6 @@ import { join } from 'path';
 import { AppModule } from './app.module';
 import { EnvironmentInterceptor } from './interceptors/environment.interceptor';
 
-
 const SECRET = 'a-private-secret-only-used-by-the-tests';
 
 describe('API security', () => {
