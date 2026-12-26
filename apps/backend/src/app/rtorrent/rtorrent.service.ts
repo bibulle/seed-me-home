@@ -6,7 +6,6 @@ import { ProgressionService } from '@seed-me-home/progression';
 import { getDiskUsage } from '../utils/disk.utils';
 import * as _ from 'lodash';
 
-// eslint-disable-next-line @typescript-eslint/no-var-requires
 const Rtorrent = require('@electorrent/node-rtorrent');
 
 @Injectable()

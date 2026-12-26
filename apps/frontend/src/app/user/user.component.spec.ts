@@ -1,3 +1,5 @@
+import { WindowService } from '../utils/window/window.service';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { waitForAsync, ComponentFixture, inject, TestBed } from '@angular/core/testing';
 
 import { UserComponent } from './user.component';
@@ -22,7 +24,7 @@ describe('UserComponent', () => {
   beforeEach(waitForAsync(() => {
     //noinspection JSIgnoredPromiseFromCall
     TestBed.configureTestingModule({
-      imports: [NoopAnimationsModule, MatIconModule, MatToolbarModule, MatMenuModule, MatButtonModule, TranslateModule, RouterTestingModule, UserModule],
+      imports: [HttpClientTestingModule, NoopAnimationsModule, MatIconModule, MatToolbarModule, MatMenuModule, MatButtonModule, TranslateModule, RouterTestingModule, UserModule],
       declarations: [],
       providers: [
         { provide: TranslateService, useClass: TranslateServiceStub },
@@ -59,18 +61,12 @@ describe('UserComponent', () => {
     expect(compiled.querySelector('.login a').textContent).toContain('[this is a fake translation of label.login]');
 
     // if clicked, only reload
-    const location: Location = window.location;
-    delete window.location;
-    window.location = {
-      ...location,
-      reload: jest.fn(),
-    };
-    // window.location.reload = jest.fn();
-    expect(window.location.reload).not.toHaveBeenCalled();
+    const reload = jest.spyOn(WindowService, 'reload').mockImplementation();
+    expect(reload).not.toHaveBeenCalled();
     fixture.ngZone.run(() => {
       compiled.parentNode.querySelectorAll('.login a')[0].click();
     });
-    expect(window.location.reload).toHaveBeenCalled();
+    expect(reload).toHaveBeenCalled();
   });
 
   it('should have an image, a name and a menu if user set', async () => {
@@ -113,19 +109,19 @@ describe('UserComponent', () => {
 
     // click on change langue should do the job
     let spy: jest.SpyInstance = jest.spyOn(mockUserService, 'changeLanguage');
-    expect(spy).toBeCalledTimes(0);
+    expect(spy).toHaveBeenCalledTimes(0);
     fixture.ngZone.run(() => {
       document.querySelectorAll<HTMLElement>('.mat-mdc-menu-panel button')[1].click();
     });
-    expect(spy).toBeCalledTimes(1);
+    expect(spy).toHaveBeenCalledTimes(1);
 
     // click on logout should do the job
     spy = jest.spyOn(mockUserService, 'logout');
-    expect(spy).toBeCalledTimes(0);
+    expect(spy).toHaveBeenCalledTimes(0);
     fixture.ngZone.run(() => {
       document.querySelectorAll<HTMLElement>('.mat-mdc-menu-panel button')[0].click();
     });
-    expect(spy).toBeCalledTimes(1);
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 });
 

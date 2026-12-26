@@ -1,4 +1,4 @@
-import { Component, NgModule, OnDestroy, OnInit } from '@angular/core';
+import { Component, NgModule, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { RtorrentStatusService } from './rtorrent-status.service';
 import { RtorrentStatus } from '@seed-me-home/models';
 import { Subscription } from 'rxjs';
@@ -9,9 +9,11 @@ import { MatCardModule } from '@angular/material/card';
 import { CommonModule } from '@angular/common';
 
 @Component({
-  selector: 'seed-me-home-rtorrent-status',
-  templateUrl: './rtorrent-status.component.html',
-  styleUrls: ['./rtorrent-status.component.scss'],
+    selector: 'seed-me-home-rtorrent-status',
+    templateUrl: './rtorrent-status.component.html',
+    styleUrls: ['./rtorrent-status.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class RtorrentStatusComponent implements OnInit, OnDestroy {
   rtorrentStatus: RtorrentStatus;

@@ -1,11 +1,11 @@
 import { UserService } from '../user/user.service';
 import { Injectable } from '@angular/core';
-import { CanActivate } from '@angular/router';
+
 import { NGXLogger } from 'ngx-logger';
 import { NotificationService } from '../notification/notification.service';
 
 @Injectable()
-export class AuthGuard implements CanActivate {
+export class AuthGuard  {
   //noinspection JSUnusedLocalSymbols
   constructor(private readonly _userService: UserService, private readonly logger: NGXLogger) {}
 
@@ -35,7 +35,7 @@ export class AuthGuard implements CanActivate {
 }
 
 @Injectable()
-export class AuthGuardAdmin implements CanActivate {
+export class AuthGuardAdmin  {
   constructor(
     private _userService: UserService,
     private readonly _notificationService: NotificationService,

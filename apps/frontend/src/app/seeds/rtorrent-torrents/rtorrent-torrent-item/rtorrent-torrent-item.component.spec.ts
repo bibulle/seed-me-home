@@ -130,8 +130,8 @@ describe('RtorrentTorrentItemComponent', () => {
     fixture.detectChanges();
     expect(fixture.debugElement.queryAll(By.css('.title mat-icon')).length).toBe(3);
     expect(fixture.debugElement.query(By.css('.title mat-icon')).nativeElement.textContent).toBe('cloud_download');
-    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[0].attributes['ng-reflect-value']).toBe('25');
-    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[1].attributes['ng-reflect-value']).toBe('0');
+    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[0].attributes['aria-valuenow']).toBe('25');
+    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[1].attributes['aria-valuenow']).toBe('0');
     // actions menu
     expect(fixture.debugElement.queryAll(By.css('.mat-mdc-menu-content')).length).toBe(0);
     component.menuTrigger.openMenu();
@@ -150,8 +150,8 @@ describe('RtorrentTorrentItemComponent', () => {
     expect(fixture.debugElement.queryAll(By.css('.title mat-icon')).length).toBe(3);
     expect(fixture.debugElement.query(By.css('.title mat-icon')).nativeElement.textContent).toBe('pause');
     expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar')).length).toBe(2);
-    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[0].attributes['ng-reflect-value']).toBe('25');
-    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[1].attributes['ng-reflect-value']).toBe('0');
+    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[0].attributes['aria-valuenow']).toBe('25');
+    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[1].attributes['aria-valuenow']).toBe('0');
     // actions menu
     component.menuTrigger.openMenu();
     fixture.detectChanges();
@@ -168,8 +168,8 @@ describe('RtorrentTorrentItemComponent', () => {
     fixture.detectChanges();
     expect(fixture.debugElement.queryAll(By.css('.title mat-icon')).length).toBe(3);
     expect(fixture.debugElement.query(By.css('.title mat-icon')).nativeElement.textContent).toBe('cloud_download');
-    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[0].attributes['ng-reflect-value']).toBe('25');
-    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[1].attributes['ng-reflect-value']).toBe('0');
+    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[0].attributes['aria-valuenow']).toBe('25');
+    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[1].attributes['aria-valuenow']).toBe('0');
     // actions menu
     component.menuTrigger.openMenu();
     fixture.detectChanges();
@@ -188,9 +188,9 @@ describe('RtorrentTorrentItemComponent', () => {
     fixture.detectChanges();
     expect(fixture.debugElement.queryAll(By.css('.title mat-icon')).length).toBe(2);
     expect(fixture.debugElement.query(By.css('.title mat-icon')).nativeElement.textContent).toBe('save_alt');
-    expect(fixture.debugElement.query(By.css('.title mat-icon')).attributes['color']).toBe('warn');
-    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[0].attributes['ng-reflect-value']).toBe('100');
-    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[1].attributes['ng-reflect-value']).toBe('0');
+    expect(fixture.debugElement.query(By.css('.title mat-icon')).classes['mat-warn']).toBe(true);
+    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[0].attributes['aria-valuenow']).toBe('100');
+    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[1].attributes['aria-valuenow']).toBe('0');
     // actions menu
     component.menuTrigger.openMenu();
     fixture.detectChanges();
@@ -208,10 +208,10 @@ describe('RtorrentTorrentItemComponent', () => {
     fixture.detectChanges();
     expect(fixture.debugElement.queryAll(By.css('.title mat-icon')).length).toBe(3);
     expect(fixture.debugElement.query(By.css('.title mat-icon')).nativeElement.textContent).toBe('save_alt');
-    expect(fixture.debugElement.query(By.css('.title mat-icon')).attributes['color']).toBe('primary');
+    expect(fixture.debugElement.query(By.css('.title mat-icon')).classes['mat-primary']).toBe(true);
     expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar')).length).toBe(2);
-    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[0].attributes['ng-reflect-value']).toBe('100');
-    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[1].attributes['ng-reflect-value']).toBe('50');
+    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[0].attributes['aria-valuenow']).toBe('100');
+    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[1].attributes['aria-valuenow']).toBe('50');
     // actions menu
     component.menuTrigger.openMenu();
     fixture.detectChanges();
@@ -228,8 +228,8 @@ describe('RtorrentTorrentItemComponent', () => {
     fixture.detectChanges();
     expect(fixture.debugElement.queryAll(By.css('.title mat-icon')).length).toBe(2);
     expect(fixture.debugElement.query(By.css('.title mat-icon')).nativeElement.textContent).toBe('done');
-    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[0].attributes['ng-reflect-value']).toBe('100');
-    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[1].attributes['ng-reflect-value']).toBe('100');
+    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[0].attributes['aria-valuenow']).toBe('100');
+    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[1].attributes['aria-valuenow']).toBe('100');
     // actions menu
     component.menuTrigger.openMenu();
     fixture.detectChanges();

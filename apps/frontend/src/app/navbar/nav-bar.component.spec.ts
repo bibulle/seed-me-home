@@ -1,3 +1,4 @@
+import { WindowService } from '../utils/window/window.service';
 import { waitForAsync, ComponentFixture, inject, TestBed } from '@angular/core/testing';
 
 import { NavBarComponent, NavBarModule } from './nav-bar.component';
@@ -165,17 +166,12 @@ describe('NavBarComponent', () => {
     expect(compiled.querySelectorAll('#nav-bar-reload').length).toEqual(1);
     expect(jest.spyOn(notificationService, 'error')).toHaveBeenCalledTimes(1);
 
-    const location: Location = window.location;
-    delete window.location;
-    window.location = {
-      ...location,
-      reload: jest.fn(),
-    };
+    const reload = jest.spyOn(WindowService, 'reload').mockImplementation();
 
     compiled.querySelector('#nav-bar-reload').click();
     fixture.detectChanges();
 
-    expect(window.location.reload).toHaveBeenCalledTimes(1);
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 });
 

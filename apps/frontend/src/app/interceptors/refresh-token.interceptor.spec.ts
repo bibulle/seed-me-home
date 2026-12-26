@@ -38,7 +38,7 @@ describe('RefreshTokenInterceptor', () => {
     await interceptor.intercept(null, next).subscribe();
 
     expect(jest.spyOn(UserService, 'tokenSetter')).toHaveBeenCalledTimes(1);
-    expect(jest.spyOn(UserService, 'tokenSetter')).toBeCalledWith('a refreshToken');
+    expect(jest.spyOn(UserService, 'tokenSetter')).toHaveBeenCalledWith('a refreshToken');
   });
 });
 

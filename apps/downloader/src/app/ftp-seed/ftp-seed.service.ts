@@ -147,7 +147,6 @@ export class FtpSeedService {
 
     this.logger.log('Downloading : ' + fullPath);
 
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { Client } = require('ssh2');
     const conn: Client = new Client();
 

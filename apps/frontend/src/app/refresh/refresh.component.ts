@@ -1,11 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { RefreshingStatus, RefreshService } from './refresh.service';
 
 @Component({
-  selector: 'seed-me-home-refresh',
-  templateUrl: './refresh.component.html',
-  styleUrls: ['./refresh.component.scss'],
+    selector: 'seed-me-home-refresh',
+    templateUrl: './refresh.component.html',
+    styleUrls: ['./refresh.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class RefreshComponent implements OnInit {
   progressValue = 0;

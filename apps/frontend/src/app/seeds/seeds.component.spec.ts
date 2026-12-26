@@ -1,3 +1,4 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SeedsComponent } from './seeds.component';
@@ -15,7 +16,7 @@ describe('SeedsComponent', () => {
   beforeEach(waitForAsync(() => {
     //noinspection JSIgnoredPromiseFromCall
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot(), NotificationModule, RtorrentStatusModule, RtorrentTorrentsModule],
+      imports: [HttpClientTestingModule, TranslateModule.forRoot(), NotificationModule, RtorrentStatusModule, RtorrentTorrentsModule],
       declarations: [SeedsComponent],
     }).compileComponents();
   }));

@@ -1,4 +1,4 @@
-import { Component, NgModule, OnDestroy, OnInit } from '@angular/core';
+import { Component, NgModule, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { RtorrentTorrentsService } from './rtorrent-torrents.service';
 import { Subscription } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
@@ -10,9 +10,11 @@ import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 
 @Component({
-  selector: 'seed-me-home-rtorrent-torrents',
-  templateUrl: './rtorrent-torrents.component.html',
-  styleUrls: ['./rtorrent-torrents.component.scss'],
+    selector: 'seed-me-home-rtorrent-torrents',
+    templateUrl: './rtorrent-torrents.component.html',
+    styleUrls: ['./rtorrent-torrents.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class RtorrentTorrentsComponent implements OnInit, OnDestroy {
   rtorrentTorrents: RtorrentTorrent[];

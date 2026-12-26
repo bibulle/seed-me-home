@@ -1,16 +1,20 @@
-@mixin nav-bar-component-theme($theme) {
-  $primary: mat.get-color-from-palette($theme, primary);
-  $accent: mat.get-color-from-palette($theme, accent);
-  $warn: mat.get-color-from-palette($theme, warn);
-  $background: mat.get-color-from-palette($theme, background);
-  $foreground: mat.get-color-from-palette($theme, foreground);
+@use '@angular/material' as mat;
+
+@mixin theme($theme) {
+  $primary: mat.m2-get-color-from-palette(mat.m2-get-color-config($theme), primary);
 
   seed-me-home-nav-bar {
-    color: mat.get-color-from-palette($primary, default-contrast);
+    color: mat.m2-get-color-from-palette($primary, default-contrast);
+    // buttons without a color follow the bar, and not the page
+    @include mat.button-overrides(
+      (
+        text-label-text-color: mat.m2-get-color-from-palette($primary, default-contrast),
+      )
+    );
 
     .nav-bar,
     .nav-bar-header {
-      background: mat.get-color-from-palette($primary);
+      background: mat.m2-get-color-from-palette($primary);
     }
   }
 }

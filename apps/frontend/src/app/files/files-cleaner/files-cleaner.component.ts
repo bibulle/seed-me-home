@@ -1,6 +1,6 @@
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { CommonModule } from '@angular/common';
-import { Component, NgModule, NgZone, OnInit, ViewChild } from '@angular/core';
+import { Component, NgModule, NgZone, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -12,9 +12,11 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { FilesCleanerService } from './files-cleaner.service';
 
 @Component({
-  selector: 'seed-me-home-files-cleaner',
-  templateUrl: './files-cleaner.component.html',
-  styleUrls: ['./files-cleaner.component.scss'],
+    selector: 'seed-me-home-files-cleaner',
+    templateUrl: './files-cleaner.component.html',
+    styleUrls: ['./files-cleaner.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class FilesCleanerComponent implements OnInit {
   @ViewChild('autosize') autosize: CdkTextareaAutosize;

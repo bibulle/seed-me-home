@@ -1,5 +1,6 @@
+import { WindowService } from '../utils/window/window.service';
 import { CommonModule } from '@angular/common';
-import { Component, NgModule, OnDestroy, OnInit } from '@angular/core';
+import { Component, NgModule, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -19,6 +20,8 @@ import { EnvironmentService } from '../utils/env/environment.service';
   selector: 'seed-me-home-nav-bar',
   templateUrl: './nav-bar.component.html',
   styleUrls: ['./nav-bar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class NavBarComponent implements OnInit, OnDestroy {
   linksLeft: {
@@ -138,7 +141,7 @@ export class NavBarComponent implements OnInit, OnDestroy {
   }
 
   update() {
-    location.reload();
+    WindowService.reload();
   }
 }
 

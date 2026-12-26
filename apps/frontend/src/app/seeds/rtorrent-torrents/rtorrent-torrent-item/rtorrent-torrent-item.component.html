@@ -1,77 +1,123 @@
-<div *ngIf="index===0" class="header">
-  <span class="done" (click)="toggleSort('progress')" [class.unselected]="(sortItem!=='progress')">
-    <mat-icon *ngIf="(sortItem!=='progress') || (sortDirection!=='asc')">keyboard_arrow_down</mat-icon>
-    <mat-icon *ngIf="(sortItem==='progress') && (sortDirection==='asc')">keyboard_arrow_up</mat-icon>
-    {{'progress' | translate}}
-  </span>
-  <span class="size"  (click)="toggleSort('size')" [class.unselected]="(sortItem!=='size')">
-    <mat-icon *ngIf="(sortItem!=='size') || (sortDirection!=='asc')">keyboard_arrow_down</mat-icon>
-    <mat-icon *ngIf="(sortItem==='size') && (sortDirection==='asc')">keyboard_arrow_up</mat-icon>
-    {{'size' | translate}}
-  </span>
-  <span class="down" (click)="toggleSort('down')" [class.unselected]="(sortItem!=='down')">
-    <mat-icon *ngIf="(sortItem!=='down') || (sortDirection!=='asc')">keyboard_arrow_down</mat-icon>
-    <mat-icon *ngIf="(sortItem==='down') && (sortDirection==='asc')">keyboard_arrow_up</mat-icon>
-    {{'down' | translate}}
-  </span>
-  <span class="up" (click)="toggleSort('up')" [class.unselected]="(sortItem!=='up')">
-    <mat-icon *ngIf="(sortItem!=='up') || (sortDirection!=='asc')">keyboard_arrow_down</mat-icon>
-    <mat-icon *ngIf="(sortItem==='up') && (sortDirection==='asc')">keyboard_arrow_up</mat-icon>
-    {{'up' | translate}}
-  </span>
-  <span class="ratio" (click)="toggleSort('ratio')" [class.unselected]="(sortItem!=='ratio')">
-    <mat-icon *ngIf="(sortItem!=='ratio') || (sortDirection!=='asc')">keyboard_arrow_down</mat-icon>
-    <mat-icon *ngIf="(sortItem==='ratio') && (sortDirection==='asc')">keyboard_arrow_up</mat-icon>
-    {{'ratio' | translate}}
-  </span>
-  <span class="date" (click)="toggleSort('date')" [class.unselected]="(sortItem!=='date')">
-    <mat-icon *ngIf="(sortItem!=='date') || (sortDirection!=='asc')">keyboard_arrow_down</mat-icon>
-    <mat-icon *ngIf="(sortItem==='date') && (sortDirection==='asc')">keyboard_arrow_up</mat-icon>
-    {{'added' | translate}}
-  </span>
-</div>
+@if (index===0) {
+  <div class="header">
+    <span class="done" (click)="toggleSort('progress')" [class.unselected]="(sortItem!=='progress')">
+      @if ((sortItem!=='progress') || (sortDirection!=='asc')) {
+        <mat-icon>keyboard_arrow_down</mat-icon>
+      }
+      @if ((sortItem==='progress') && (sortDirection==='asc')) {
+        <mat-icon>keyboard_arrow_up</mat-icon>
+      }
+      {{'progress' | translate}}
+    </span>
+    <span class="size"  (click)="toggleSort('size')" [class.unselected]="(sortItem!=='size')">
+      @if ((sortItem!=='size') || (sortDirection!=='asc')) {
+        <mat-icon>keyboard_arrow_down</mat-icon>
+      }
+      @if ((sortItem==='size') && (sortDirection==='asc')) {
+        <mat-icon>keyboard_arrow_up</mat-icon>
+      }
+      {{'size' | translate}}
+    </span>
+    <span class="down" (click)="toggleSort('down')" [class.unselected]="(sortItem!=='down')">
+      @if ((sortItem!=='down') || (sortDirection!=='asc')) {
+        <mat-icon>keyboard_arrow_down</mat-icon>
+      }
+      @if ((sortItem==='down') && (sortDirection==='asc')) {
+        <mat-icon>keyboard_arrow_up</mat-icon>
+      }
+      {{'down' | translate}}
+    </span>
+    <span class="up" (click)="toggleSort('up')" [class.unselected]="(sortItem!=='up')">
+      @if ((sortItem!=='up') || (sortDirection!=='asc')) {
+        <mat-icon>keyboard_arrow_down</mat-icon>
+      }
+      @if ((sortItem==='up') && (sortDirection==='asc')) {
+        <mat-icon>keyboard_arrow_up</mat-icon>
+      }
+      {{'up' | translate}}
+    </span>
+    <span class="ratio" (click)="toggleSort('ratio')" [class.unselected]="(sortItem!=='ratio')">
+      @if ((sortItem!=='ratio') || (sortDirection!=='asc')) {
+        <mat-icon>keyboard_arrow_down</mat-icon>
+      }
+      @if ((sortItem==='ratio') && (sortDirection==='asc')) {
+        <mat-icon>keyboard_arrow_up</mat-icon>
+      }
+      {{'ratio' | translate}}
+    </span>
+    <span class="date" (click)="toggleSort('date')" [class.unselected]="(sortItem!=='date')">
+      @if ((sortItem!=='date') || (sortDirection!=='asc')) {
+        <mat-icon>keyboard_arrow_down</mat-icon>
+      }
+      @if ((sortItem==='date') && (sortDirection==='asc')) {
+        <mat-icon>keyboard_arrow_up</mat-icon>
+      }
+      {{'added' | translate}}
+    </span>
+  </div>
+}
 <div class="title">
-  <mat-icon *ngIf="torrent && !torrent.active"
-            class="paused"
-            color="warn"
-            title="{{ 'seed.paused' | translate}}"
-            (click)="start()"
-  >pause</mat-icon>
-  <mat-icon *ngIf="torrent && torrent.active && !torrent.complete"
-            class="seedbox-download"
-            color="primary"
-            title="{{ 'seed.seedbox.download' | translate}}"
-            (click)="pause()"
-  >cloud_download</mat-icon>
-  <mat-icon *ngIf="torrent && torrent.active && torrent.complete && (torrent.downloaded === 0)"
-            class="seedbox-downloaded"
-            color="warn"
-            title="{{ 'seed.seedbox.downloaded' | translate}}"
-            (click)="shouldGetFromSeeBox(false)"
-  >save_alt</mat-icon>
-  <mat-icon *ngIf="torrent && torrent.active && torrent.complete && (torrent.downloaded !== 0) && (torrent.downloaded !== torrent.size)"
-            class="local-download"
-            color="primary"
-            title="{{ 'seed.local.download' | translate}}"
-            (click)="shouldGetFromSeeBox(false)"
-  >save_alt</mat-icon>
-  <mat-icon *ngIf="torrent && torrent.active && torrent.complete && (torrent.downloaded !== 0) && (torrent.downloaded === torrent.size)"
-            color="primary"
-            title="{{ 'seed.done' | translate}}"
-  >done</mat-icon>
-  <mat-icon *ngIf="torrent && !torrent.shouldDownload && (torrent.downloaded !== torrent.size)"
-            class="shouldNotDownload"
-            title="{{ 'seed.wont.be.downloaded' | translate}}"
-            (click)="shouldGetFromSeeBox(true)"
-  >block</mat-icon>
+  @if (torrent && !torrent.active) {
+    <mat-icon
+      class="paused"
+      color="warn"
+      title="{{ 'seed.paused' | translate}}"
+      (click)="start()"
+    >pause</mat-icon>
+  }
+  @if (torrent && torrent.active && !torrent.complete) {
+    <mat-icon
+      class="seedbox-download"
+      color="primary"
+      title="{{ 'seed.seedbox.download' | translate}}"
+      (click)="pause()"
+    >cloud_download</mat-icon>
+  }
+  @if (torrent && torrent.active && torrent.complete && (torrent.downloaded === 0)) {
+    <mat-icon
+      class="seedbox-downloaded"
+      color="warn"
+      title="{{ 'seed.seedbox.downloaded' | translate}}"
+      (click)="shouldGetFromSeeBox(false)"
+    >save_alt</mat-icon>
+  }
+  @if (torrent && torrent.active && torrent.complete && (torrent.downloaded !== 0) && (torrent.downloaded !== torrent.size)) {
+    <mat-icon
+      class="local-download"
+      color="primary"
+      title="{{ 'seed.local.download' | translate}}"
+      (click)="shouldGetFromSeeBox(false)"
+    >save_alt</mat-icon>
+  }
+  @if (torrent && torrent.active && torrent.complete && (torrent.downloaded !== 0) && (torrent.downloaded === torrent.size)) {
+    <mat-icon
+      color="primary"
+      title="{{ 'seed.done' | translate}}"
+    >done</mat-icon>
+  }
+  @if (torrent && !torrent.shouldDownload && (torrent.downloaded !== torrent.size)) {
+    <mat-icon
+      class="shouldNotDownload"
+      title="{{ 'seed.wont.be.downloaded' | translate}}"
+      (click)="shouldGetFromSeeBox(true)"
+    >block</mat-icon>
+  }
   <span title="{{torrent?.name}}">{{torrent?.name}}</span>
   <button mat-icon-button [matMenuTriggerFor]="moreActionMenu" #menuTrigger='matMenuTrigger'><mat-icon>more_horiz</mat-icon></button>
   <mat-menu #moreActionMenu="matMenu" xPosition="before">
-    <button mat-menu-item (click)="pause()" *ngIf="torrent && torrent.active"><mat-icon>pause</mat-icon>{{ 'seed.pause' | translate}}</button>
-    <button mat-menu-item (click)="start()" *ngIf="torrent && !torrent.active"><mat-icon>play_arrow</mat-icon>{{ 'seed.start' | translate}}</button>
+    @if (torrent && torrent.active) {
+      <button mat-menu-item (click)="pause()"><mat-icon>pause</mat-icon>{{ 'seed.pause' | translate}}</button>
+    }
+    @if (torrent && !torrent.active) {
+      <button mat-menu-item (click)="start()"><mat-icon>play_arrow</mat-icon>{{ 'seed.start' | translate}}</button>
+    }
     <button mat-menu-item (click)="remove()"><mat-icon>delete_forever</mat-icon>{{ 'seed.erase' | translate}}</button>
-    <button mat-menu-item (click)="shouldGetFromSeeBox(true)" *ngIf="torrent && !torrent.shouldDownload"><mat-icon>save_alt</mat-icon>{{ 'seed.save_here' | translate}}</button>
-    <button mat-menu-item (click)="shouldGetFromSeeBox(false)" *ngIf="torrent && torrent.shouldDownload"><mat-icon>block</mat-icon>{{ 'seed.not_save_here' | translate}}</button>
+    @if (torrent && !torrent.shouldDownload) {
+      <button mat-menu-item (click)="shouldGetFromSeeBox(true)"><mat-icon>save_alt</mat-icon>{{ 'seed.save_here' | translate}}</button>
+    }
+    @if (torrent && torrent.shouldDownload) {
+      <button mat-menu-item (click)="shouldGetFromSeeBox(false)"><mat-icon>block</mat-icon>{{ 'seed.not_save_here' | translate}}</button>
+    }
   </mat-menu>
 </div>
 <div class="progress">
@@ -90,5 +136,5 @@
   <span class="ratio" [class.very-bad]="torrent?.ratio < 0.1" [class.good]="torrent?.ratio > 1" [class.very-good]="torrent?.ratio > 2">
     <mat-icon>compare_arrows</mat-icon>{{torrent?.ratio?.toFixed(2)}}
   </span>
-  <span class="date">{{formatDate(torrent?.addtime * 1000)}}</span>
+  <span class="date">{{formatDate((torrent?.addtime ?? 0) * 1000)}}</span>
 </div>

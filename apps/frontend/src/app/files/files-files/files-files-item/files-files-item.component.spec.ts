@@ -156,47 +156,47 @@ describe('FilesFilesItemComponent', () => {
     fixture.detectChanges();
     expect(fixture.debugElement.queryAll(By.css('.title mat-icon')).length).toBe(8);
     expect(fixture.debugElement.queryAll(By.css('.title mat-icon'))[4].nativeElement.textContent).toBe('chevron_right');
-    expect(fixture.debugElement.queryAll(By.css('.title mat-icon'))[4].attributes['ng-reflect-color']).toBe('warn');
-    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[2].attributes['ng-reflect-value']).toBe('0');
+    expect(fixture.debugElement.queryAll(By.css('.title mat-icon'))[4].classes['mat-warn']).toBe(true);
+    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[2].attributes['aria-valuenow']).toBe('0');
 
     // file not downloaded => warn save_alt
     fixture.detectChanges();
     expect(fixture.debugElement.queryAll(By.css('.title mat-icon')).length).toBe(8);
     expect(fixture.debugElement.queryAll(By.css('.title mat-icon'))[6].nativeElement.textContent).toBe('save_alt');
-    expect(fixture.debugElement.queryAll(By.css('.title mat-icon'))[6].attributes['ng-reflect-color']).toBe('warn');
-    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[3].attributes['ng-reflect-value']).toBe('0');
+    expect(fixture.debugElement.queryAll(By.css('.title mat-icon'))[6].classes['mat-warn']).toBe(true);
+    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[3].attributes['aria-valuenow']).toBe('0');
 
     // file started downloaded => primary save_alt
     component.file.children[1].children[0].downloaded = component.file.children[1].children[0].size / 4;
     fixture.detectChanges();
     expect(fixture.debugElement.queryAll(By.css('.title mat-icon')).length).toBe(8);
     expect(fixture.debugElement.queryAll(By.css('.title mat-icon'))[6].nativeElement.textContent).toBe('save_alt');
-    expect(fixture.debugElement.queryAll(By.css('.title mat-icon'))[6].attributes['ng-reflect-color']).toBe('primary');
-    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[3].attributes['ng-reflect-value']).toBe('25');
+    expect(fixture.debugElement.queryAll(By.css('.title mat-icon'))[6].classes['mat-primary']).toBe(true);
+    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[3].attributes['aria-valuenow']).toBe('25');
 
     // file finished downloaded => primary done
     component.file.children[1].children[0].downloaded = component.file.children[1].children[0].size;
     fixture.detectChanges();
     expect(fixture.debugElement.queryAll(By.css('.title mat-icon')).length).toBe(8);
     expect(fixture.debugElement.queryAll(By.css('.title mat-icon'))[6].nativeElement.textContent).toBe('done');
-    expect(fixture.debugElement.queryAll(By.css('.title mat-icon'))[6].attributes['ng-reflect-color']).toBe('primary');
-    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[3].attributes['ng-reflect-value']).toBe('100');
+    expect(fixture.debugElement.queryAll(By.css('.title mat-icon'))[6].classes['mat-primary']).toBe(true);
+    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[3].attributes['aria-valuenow']).toBe('100');
 
     // directory started downloaded => primary chevron_right
     component.file.children[1].downloaded = component.file.children[1].size / 4;
     fixture.detectChanges();
     expect(fixture.debugElement.queryAll(By.css('.title mat-icon')).length).toBe(8);
     expect(fixture.debugElement.queryAll(By.css('.title mat-icon'))[4].nativeElement.textContent).toBe('chevron_right');
-    expect(fixture.debugElement.queryAll(By.css('.title mat-icon'))[4].attributes['ng-reflect-color']).toBe('warn');
-    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[2].attributes['ng-reflect-value']).toBe('25');
+    expect(fixture.debugElement.queryAll(By.css('.title mat-icon'))[4].classes['mat-warn']).toBe(true);
+    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[2].attributes['aria-valuenow']).toBe('25');
 
     // directory finished downloaded => primary chevron_right
     component.file.children[1].downloaded = component.file.children[1].size;
     fixture.detectChanges();
     expect(fixture.debugElement.queryAll(By.css('.title mat-icon')).length).toBe(8);
     expect(fixture.debugElement.queryAll(By.css('.title mat-icon'))[4].nativeElement.textContent).toBe('chevron_right');
-    expect(fixture.debugElement.queryAll(By.css('.title mat-icon'))[4].attributes['ng-reflect-color']).toBe('primary');
-    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[2].attributes['ng-reflect-value']).toBe('100');
+    expect(fixture.debugElement.queryAll(By.css('.title mat-icon'))[4].classes['mat-primary']).toBe(true);
+    expect(fixture.debugElement.queryAll(By.css('.progress mat-progress-bar'))[2].attributes['aria-valuenow']).toBe('100');
   });
 
   // files1 is not complete: it cannot be moved

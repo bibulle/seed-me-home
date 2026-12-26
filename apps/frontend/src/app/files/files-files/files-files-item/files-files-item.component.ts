@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Inject, Input, NgModule, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, NgModule, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -17,9 +17,11 @@ import { BytesSizeModule } from '../../../utils/pipes/bytes-size.pipe';
 import { FilesFilesService } from '../files-files.service';
 
 @Component({
-  selector: 'seed-me-home-files-files-item',
-  templateUrl: './files-files-item.component.html',
-  styleUrls: ['./files-files-item.component.scss'],
+    selector: 'seed-me-home-files-files-item',
+    templateUrl: './files-files-item.component.html',
+    styleUrls: ['./files-files-item.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class FilesFilesItemComponent implements OnInit {
   @Input()
@@ -131,9 +133,11 @@ export class FilesFilesItemComponent implements OnInit {
 }
 
 @Component({
-  selector: 'seed-me-home-files-files-item-dialog-remove',
-  templateUrl: './files-files-item-dialog-remove.component.html',
-  styleUrls: ['./files-files-item-dialog-remove.component.scss'],
+    selector: 'seed-me-home-files-files-item-dialog-remove',
+    templateUrl: './files-files-item-dialog-remove.component.html',
+    styleUrls: ['./files-files-item-dialog-remove.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class FilesFilesItemDialogRemoveComponent {
   constructor(public dialogRef: MatDialogRef<FilesFilesItemDialogRemoveComponent>, @Inject(MAT_DIALOG_DATA) public fileName: string) {}
@@ -144,9 +148,11 @@ export class FilesFilesItemDialogRemoveComponent {
 }
 
 @Component({
-  selector: 'seed-me-home-files-files-item-dialog-move',
-  templateUrl: './files-files-item-dialog-move.component.html',
-  styleUrls: ['./files-files-item-dialog-move.component.scss'],
+    selector: 'seed-me-home-files-files-item-dialog-move',
+    templateUrl: './files-files-item-dialog-move.component.html',
+    styleUrls: ['./files-files-item-dialog-move.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class FilesFilesItemDialogMoveComponent {
   moveType = MoveType;
