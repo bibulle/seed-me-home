@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { ApiReturn, FileMove, FilesFile, MoveType } from '@seed-me-home/models';
+import { ApiReturn, DownloadLink, FileMove, FilesFile, MoveType } from '@seed-me-home/models';
 import { NGXLogger } from 'ngx-logger';
 import { Observable, ReplaySubject, Subject } from 'rxjs';
 import { String } from 'typescript-string-operations';
@@ -18,6 +18,7 @@ export class FilesFilesService {
   API_URL_LOCAL = '/api/files_api/local';
   API_URL_NAS = '/api/files_api/nas';
   API_URL_REMOVE = '/api/files_api/remove';
+  API_URL_DOWNLOAD_LINK = '/api/files_api/download-link';
   API_URL_MOVE = '/api/files_api/move';
 
   private readonly currentFilesSubjectLocal: Subject<FilesFile>;
@@ -163,6 +164,24 @@ export class FilesFilesService {
         })
         .catch((error) => {
           //this.logger.debug('removeFile KO');
+          this._notificationService.handleError(error);
+          reject(error);
+        });
+    });
+  }
+
+  /**
+   * Get a temporary url to download a file
+   */
+  getDownloadUrl(fullpath: string): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      this.httpClient
+        .post<ApiReturn>(this.API_URL_DOWNLOAD_LINK, { fullpath: fullpath })
+        .toPromise()
+        .then((data: ApiReturn) => {
+          resolve((data.data as DownloadLink).url);
+        })
+        .catch((error) => {
           this._notificationService.handleError(error);
           reject(error);
         });

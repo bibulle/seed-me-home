@@ -6,6 +6,16 @@ This project was generated using [Nx](https://nx.dev).
 
 🔎 **Nx is a set of Extensible Dev Tools for Monorepos.**
 
+## Security configuration
+
+The backend refuses to start if the first two variables are missing or unsafe.
+
+| Variable             | Content                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `AUTHENT_JWT_SECRET` | Private random value, for example the result of `openssl rand -hex 32`                                       |
+| `USERS_AUTHORIZED`   | Google emails or Google account ids of the users, separated by commas. Display names are no longer accepted |
+| `USERS_ADMIN`        | Same format. Administrators must also be in `USERS_AUTHORIZED`                                               |
+
 ## Quick Start & Documentation
 
 [Nx Documentation](https://nx.dev/angular)

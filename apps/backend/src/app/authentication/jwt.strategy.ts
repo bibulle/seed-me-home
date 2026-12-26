@@ -8,6 +8,7 @@ class RealJwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       secretOrKey: jwtSecret,
+      algorithms: ['HS256'],
     });
   }
 

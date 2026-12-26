@@ -2,6 +2,7 @@ import { Injectable, InternalServerErrorException, Logger, UnauthorizedException
 import { sign } from 'jsonwebtoken';
 import { User } from '@seed-me-home/models';
 import { ConfigService } from '@nestjs/config';
+import { checkJwtSecret, parseUserIds } from './authentication.config';
 
 export enum Provider {
   GOOGLE = 'google',
@@ -11,11 +12,28 @@ export enum Provider {
 export class AuthenticationService {
   readonly logger = new Logger(AuthenticationService.name);
 
-  constructor(private readonly _configService: ConfigService) {}
+  private readonly _authorizedIds: Set<string>;
+  private readonly _adminIds: Set<string>;
+
+  constructor(private readonly _configService: ConfigService) {
+    // Refuse to start with a missing or unsafe configuration
+    checkJwtSecret(this._configService.get('AUTHENT_JWT_SECRET'), this.logger);
+
+    this._authorizedIds = parseUserIds('USERS_AUTHORIZED', this._configService.get('USERS_AUTHORIZED'), this.logger);
+    if (this._authorizedIds.size === 0) {
+      throw new Error('USERS_AUTHORIZED must contain at least one Google email or Google account id (display names are no longer accepted)');
+    }
+
+    this._adminIds = parseUserIds('USERS_ADMIN', this._configService.get('USERS_ADMIN'), this.logger);
+    if (this._adminIds.size === 0) {
+      this.logger.warn('USERS_ADMIN contains no Google email or account id : nobody will be administrator');
+    }
+  }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async validateOAuthLogin(thirdPartyUser: any, provider: Provider): Promise<string> {
-    if (this._configService.get('USERS_AUTHORIZED').indexOf(thirdPartyUser.displayName) < 0) {
+    const ids = this._getUserIds(thirdPartyUser);
+    if (!ids.some((id) => this._authorizedIds.has(id))) {
       throw new UnauthorizedException('Your are not authorized to use this application (' + thirdPartyUser.displayName + ').');
     }
 
@@ -23,6 +41,8 @@ export class AuthenticationService {
       this.logger.debug('validateOAuthLogin "' + thirdPartyUser.displayName + '"');
       // this.logger.debug(thirdPartyUser);
       const user: User = {
+        email: thirdPartyUser._json.email,
+        email_verified: thirdPartyUser._json.email_verified,
         family_name: thirdPartyUser._json.family_name,
         given_name: thirdPartyUser._json.given_name,
         locale: thirdPartyUser._json.locale,
@@ -30,7 +50,7 @@ export class AuthenticationService {
         picture: thirdPartyUser._json.picture,
         provider: provider,
         providerId: thirdPartyUser._json.sub,
-        isAdmin: this._configService.get('USERS_ADMIN').indexOf(thirdPartyUser.displayName) >= 0,
+        isAdmin: ids.some((id) => this._adminIds.has(id)),
       };
 
       return sign(user, this._configService.get('AUTHENT_JWT_SECRET'), {
@@ -39,5 +59,22 @@ export class AuthenticationService {
     } catch (err) {
       throw new InternalServerErrorException('validateOAuthLogin', err.message);
     }
+  }
+
+  /**
+   * Identifiers that can be trusted : the Google account id, and the email if Google has verified it.
+   * (The display name can be freely changed by its owner)
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private _getUserIds(thirdPartyUser: any): string[] {
+    const json = thirdPartyUser?._json ?? {};
+    const ids: string[] = [];
+    if (json.sub) {
+      ids.push(String(json.sub));
+    }
+    if (json.email && json.email_verified === true) {
+      ids.push(String(json.email).toLowerCase());
+    }
+    return ids;
   }
 }

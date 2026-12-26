@@ -33,7 +33,7 @@ COPY --from=BUILD /usr/src/dist dist/
 RUN npm ci --omit=dev
 
 ENV PORT=3000
-ENV AUTHENT_JWT_SECRET=authent_jwt_secret
+# AUTHENT_JWT_SECRET, USERS_AUTHORIZED and USERS_ADMIN must be given at runtime
 #ENV AUTHENT_GOOGLE_CLIENT_ID=
 
 VOLUME ["/frontend"]

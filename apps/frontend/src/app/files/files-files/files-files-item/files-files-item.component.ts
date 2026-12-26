@@ -115,8 +115,16 @@ export class FilesFilesItemComponent implements OnInit {
   }
 
   download() {
+    this._filesFilesService
+      .getDownloadUrl(this.file.fullpath)
+      .then((url) => this._openDownload(url))
+      // eslint-disable-next-line @typescript-eslint/no-empty-function
+      .catch(() => {});
+  }
+
+  private _openDownload(url: string) {
     const link = document.createElement('a');
-    link.setAttribute('href', this.file.url);
+    link.setAttribute('href', url);
     // link.setAttribute('download', this.book.book_id+'.epub');
     link.style.visibility = 'hidden';
     document.body.appendChild(link);

@@ -1,6 +1,6 @@
-import { Body, Controller, Get, Param, Post, Res, StreamableFile, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, Res, StreamableFile, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { FileMove, FilesFile, FilesStatus } from '@seed-me-home/models';
+import { DownloadLink, FileMove, FilesFile, FilesStatus } from '@seed-me-home/models';
 import type { Response } from 'express';
 import { FilesService } from './files.service';
 
@@ -44,9 +44,17 @@ export class FilesController {
     return this.filesService.moveFile(fileMove);
   }
 
-  @Get('download/:filePath(*)')
-  // @UseGuards(AuthGuard('jwt'))
-  downloadFile(@Param('filePath') filePath: string, @Res({ passthrough: true }) res: Response): StreamableFile {
-    return this.filesService.downloadFile(filePath, res);
+  @Post('download-link')
+  @UseGuards(AuthGuard('jwt'))
+  createDownloadLink(@Body() fileFullPath: FileFullPath): DownloadLink {
+    return this.filesService.createDownloadLink(fileFullPath.fullpath);
+  }
+
+  /**
+   * Opened directly by the browser (no Authorization header), so protected by the short-lived token of the link
+   */
+  @Get('download')
+  downloadFile(@Query('token') token: string, @Res({ passthrough: true }) res: Response): StreamableFile {
+    return this.filesService.downloadFile(token, res);
   }
 }

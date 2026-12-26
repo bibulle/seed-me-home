@@ -20,7 +20,7 @@ class RealGoogleStrategy extends PassportStrategy(Strategy, 'google') {
       clientSecret: clientSecret,
       callbackURL: callbackURL,
       passReqToCallback: true,
-      scope: ['profile'],
+      scope: ['profile', 'email'],
       accessType: 'offline',
       approval_prompt: 'force',
     });
@@ -49,7 +49,7 @@ class RealGoogleStrategy extends PassportStrategy(Strategy, 'google') {
       done(null, user);
     } catch (err) {
       this.logger.error(
-        'Status : ' + err.status + ' (' + err.message.message + ')'
+        'Status : ' + err.status + ' (' + err.message + ')'
       );
       done(err, false);
     }
