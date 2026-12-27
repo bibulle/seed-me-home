@@ -44,6 +44,22 @@ describe('NotificationService', () => {
     service.error('This is a test message');
   });
 
+  it('info method should notify without any error in the logs', async () => {
+    const logger = TestBed.inject(NGXLogger);
+    const error = jest.spyOn(logger, 'error');
+    const info = jest.spyOn(logger, 'info');
+    const open = jest.spyOn(aSnackBar, 'open').mockImplementation();
+
+    service.info('a message | translate');
+    await Promise.resolve();
+
+    expect(info).toHaveBeenCalledTimes(1);
+    expect(error).not.toHaveBeenCalled();
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(open.mock.calls[0][0]).toBe('[this is a fake translation of a message]');
+    expect(open.mock.calls[0][2].panelClass).toEqual(['info']);
+  });
+
   it('error method should translate if needed', async () => {
     const _aSnackBarOpen = jest.spyOn(aSnackBar, 'open');
     _aSnackBarOpen.mockImplementationOnce((message, actions, config) => {

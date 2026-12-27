@@ -72,7 +72,7 @@ export class NavBarComponent implements OnInit, OnDestroy {
     this._currentVersionChangedSubscription = this._envService.versionChangedObservable().subscribe((versionChanged) => {
       this.updateNeeded = versionChanged;
       if (this.updateNeeded) {
-        this._notificationService.error('update-needed | translate');
+        this._notificationService.info('update-needed | translate');
       }
     });
     // received again with each answer of the backend
