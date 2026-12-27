@@ -141,7 +141,12 @@ export class RtorrentService {
               let total_shouldDownload = false;
               let total_downloadStarted: Date;
               torrent.files.forEach((file) => {
-                const progress = this.progressionService.getProgressionFromPath(file.fullpath);
+                let progress = this.progressionService.getProgressionFromPath(file.fullpath);
+                if (!progress && file['completed_chunks'] === file['chunks']) {
+                  // seen for the first time: the downloader can now get it
+                  this.progressionService.setProgression(ProgressionType.TORRENT, file.fullpath, 0, file.size, undefined);
+                  progress = this.progressionService.getProgressionFromPath(file.fullpath);
+                }
                 if (progress) {
                   file.shouldDownload = progress.shouldDownload;
                   file.downloaded = progress.value;
@@ -153,9 +158,6 @@ export class RtorrentService {
                   }
                 } else {
                   file.downloaded = 0;
-                  if (file['completed_chunks'] === file['chunks']) {
-                    this.progressionService.setProgression(ProgressionType.TORRENT, file.fullpath, 0, file.size, undefined);
-                  }
                 }
                 this.progressionService.tellProgressionUseful(file.fullpath);
               });
