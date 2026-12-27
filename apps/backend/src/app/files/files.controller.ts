@@ -1,7 +1,7 @@
-import { Body, Controller, Get, Param, Post, Query, Res, StreamableFile, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query, Res, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { FileMove } from '@seed-me-home/models';
-import type { DownloadLink, FileMoveStatus, FilesFile, FilesStatus } from '@seed-me-home/models';
+import type { DownloadLink, FileMoveStatus, FileProgress, FilesFile, FilesStatus } from '@seed-me-home/models';
 import type { Response } from 'express';
 import { FilesService } from './files.service';
 
@@ -33,6 +33,15 @@ export class FilesController {
     return this.filesService.getFilesNas();
   }
 
+  /**
+   * Cheap: called every few seconds by the open pages while a file is being downloaded
+   */
+  @Get('progress')
+  @UseGuards(AuthGuard('jwt'))
+  getProgress(): FileProgress[] {
+    return this.filesService.getProgress();
+  }
+
   @Post('remove')
   @UseGuards(AuthGuard('jwt'))
   async removeFile(@Body() fileFullPath: FileFullPath): Promise<void> {
@@ -58,10 +67,10 @@ export class FilesController {
   }
 
   /**
-   * Opened directly by the browser (no Authorization header), so protected by the short-lived token of the link
+   * Opened directly by the browser (no Authorization header), so protected by the token of the link
    */
   @Get('download')
-  downloadFile(@Query('token') token: string, @Res({ passthrough: true }) res: Response): StreamableFile {
+  downloadFile(@Query('token') token: string, @Res() res: Response): Promise<void> {
     return this.filesService.downloadFile(token, res);
   }
 }

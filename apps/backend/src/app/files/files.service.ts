@@ -1,21 +1,21 @@
-import { HttpException, HttpStatus, Injectable, Logger, StreamableFile } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DownloadLink, FileMove, FileMoveStatus, FilesFile, FilesStatus, MoveType } from '@seed-me-home/models';
+import { DownloadLink, FileMove, FileMoveStatus, FileProgress, FilesFile, FilesStatus, MoveType } from '@seed-me-home/models';
 import type { Response } from 'express';
 
 import { ProgressionService } from '@seed-me-home/progression';
 import { randomUUID } from 'crypto';
-import { createReadStream, existsSync, lstatSync, promises, readdirSync, realpathSync, rmdirSync, Stats, statSync, unlinkSync } from 'fs';
+import { existsSync, lstatSync, promises, readdirSync, realpathSync, rmdirSync, Stats, statSync, unlinkSync } from 'fs';
 import { sign, verify } from 'jsonwebtoken';
 import * as mv from 'mv';
-import { basename, dirname, extname, join, resolve as resolvePath, sep } from 'path';
+import { basename, dirname, join, resolve as resolvePath, sep } from 'path';
 import { DiskUsage, getDiskUsage } from '../utils/disk.utils';
 import { attachmentHeader, isStrictlyInside } from './path.utils';
 
 @Injectable()
 export class FilesService {
-  // in seconds
-  private static readonly DOWNLOAD_LINK_DURATION = 5 * 60;
+  // in seconds. Long enough to resume the download of a big file
+  private static readonly DOWNLOAD_LINK_DURATION = 24 * 60 * 60;
 
   // in milliseconds
   private static readonly MOVE_ANSWER_DELAY = 2000;
@@ -120,6 +120,15 @@ export class FilesService {
       }
     });
     return result;
+  }
+
+  getProgress(): FileProgress[] {
+    return this.progressionService.getRunning().map((progress) => ({
+      path: this.progressionService.cleanFullFileName(progress.fullPath),
+      size: progress.size,
+      downloaded: progress.value,
+      downloadStarted: progress.downloadStarted,
+    }));
   }
 
   removeFile(fullPath: string): Promise<void> {
@@ -271,7 +280,7 @@ export class FilesService {
   }
 
   /**
-   * Create a link usable for a few minutes, only for this file
+   * Create a link usable for one day, only for this file
    */
   createDownloadLink(filePath: string): DownloadLink {
     const fullPath = this._getDownloadablePath(filePath);
@@ -280,7 +289,7 @@ export class FilesService {
     return { url: `/api/files_api/download?token=${encodeURIComponent(token)}` };
   }
 
-  downloadFile(token: string, res: Response): StreamableFile {
+  downloadFile(token: string, res: Response): Promise<void> {
     let filePath: string;
     try {
       filePath = (verify(token, this._getDownloadSecret(), { algorithms: ['HS256'] }) as { fullPath: string }).fullPath;
@@ -289,13 +298,28 @@ export class FilesService {
     }
     const fullPath = this._getDownloadablePath(filePath);
 
-    res.type(extname(fullPath) || 'application/octet-stream');
-    res.set({
-      'Thumbnail-control': 'public, max-age=31536000',
-      'Content-Disposition': attachmentHeader(basename(fullPath)),
-    });
+    const { ino, mtimeMs, size } = statSync(fullPath);
 
-    return new StreamableFile(createReadStream(fullPath));
+    // Express answers to the Range and If-Range headers, so an interrupted download can be resumed
+    return new Promise((resolve, reject) => {
+      const options = {
+        dotfiles: 'allow' as const,
+        cacheControl: false,
+        headers: {
+          'Cache-Control': 'private, no-cache',
+          'Content-Disposition': attachmentHeader(basename(fullPath)),
+          // the default one is weak (W/...), and cannot be used by the browsers to resume
+          ETag: `"${ino.toString(16)}-${size.toString(16)}-${mtimeMs.toString(16)}"`,
+        },
+      };
+      res.sendFile(fullPath, options, (err: Error & { status?: number }) => {
+        if (err && !res.headersSent) {
+          return reject(new HttpException('File cannot be downloaded', err.status ?? HttpStatus.INTERNAL_SERVER_ERROR));
+        }
+        // once started, an error is a user who stops the download
+        resolve();
+      });
+    });
   }
 
   private _getDownloadablePath(filePath: string): string {
