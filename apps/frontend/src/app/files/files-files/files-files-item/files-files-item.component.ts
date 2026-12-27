@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Inject, Input, NgModule, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DoCheck, EventEmitter, Inject, Input, NgModule, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -23,7 +23,7 @@ import { FilesFilesService } from '../files-files.service';
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
-export class FilesFilesItemComponent implements OnInit {
+export class FilesFilesItemComponent implements OnInit, DoCheck {
   @Input()
   file: FilesFile;
 
@@ -47,12 +47,21 @@ export class FilesFilesItemComponent implements OnInit {
 
   open = false;
 
+  // They depend on the time, so they are computed only once for each display
+  eta = '';
+  progressLabel = '';
+
   @ViewChild('menuTrigger') menuTrigger: MatMenuTrigger;
 
   constructor(private _translateService: TranslateService, private dialog: MatDialog, private _filesFilesService: FilesFilesService) {}
 
   // eslint-disable-next-line @angular-eslint/no-empty-lifecycle-method, @typescript-eslint/no-empty-function
   ngOnInit() {}
+
+  ngDoCheck() {
+    this.eta = this.getEta();
+    this.progressLabel = this._getProgressLabel();
+  }
 
   formatDate(dateMilli: Date | string) {
     if (!dateMilli) {
@@ -73,6 +82,17 @@ export class FilesFilesItemComponent implements OnInit {
     } else {
       return '';
     }
+  }
+
+  /** For example "45 % · in 3 minutes", only while the file is being downloaded */
+  private _getProgressLabel(): string {
+    if (!this.file?.downloaded || this.file.downloaded >= this.file.size) {
+      return '';
+    }
+    // not 100 % before the end
+    const percent = Math.floor((100 * this.file.downloaded) / this.file.size);
+    // too early to know the remaining time below 1 %
+    return percent && this.eta ? `${percent} % · ${this.eta}` : `${percent} %`;
   }
 
   toggleOpen() {

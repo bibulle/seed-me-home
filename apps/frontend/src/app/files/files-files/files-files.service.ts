@@ -1,10 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { ApiReturn, DownloadLink, FileMove, FileMoveStatus, FilesFile, MoveType } from '@seed-me-home/models';
+import { ApiReturn, DownloadLink, FileMove, FileMoveStatus, FileProgress, FilesFile, MoveType } from '@seed-me-home/models';
 import { NGXLogger } from 'ngx-logger';
 import { firstValueFrom, Observable, ReplaySubject, Subject } from 'rxjs';
 import { String } from 'typescript-string-operations';
 import { NotificationService } from '../../notification/notification.service';
+import { ProgressService } from '../../progress/progress.service';
 import { RefreshService } from '../../refresh/refresh.service';
 import { FilesCleanerService } from '../files-cleaner/files-cleaner.service';
 
@@ -24,6 +25,7 @@ export class FilesFilesService {
 
   private readonly currentFilesSubjectLocal: Subject<FilesFile>;
   private readonly currentFilesSubjectNas: Subject<FilesFile>;
+  private filesLocal: FilesFile;
 
   //noinspection JSUnusedLocalSymbols
   constructor(
@@ -31,10 +33,36 @@ export class FilesFilesService {
     private readonly _notificationService: NotificationService,
     private readonly logger: NGXLogger,
     private readonly _fileCleanerService: FilesCleanerService,
-    private readonly _refreshService: RefreshService
+    private readonly _refreshService: RefreshService,
+    private readonly _progressService: ProgressService
   ) {
-    this.currentFilesSubjectLocal = new ReplaySubject<FilesFile>();
-    this.currentFilesSubjectNas = new ReplaySubject<FilesFile>();
+    this.currentFilesSubjectLocal = new ReplaySubject<FilesFile>(1);
+    this.currentFilesSubjectNas = new ReplaySubject<FilesFile>(1);
+
+    this._progressService.progressObservable().subscribe((progress) => this._updateProgress(progress));
+    this._progressService.addNeed(() => this.currentFilesSubjectLocal.observers.length > 0 && this.filesLocal?.downloaded < this.filesLocal?.size);
+    this._progressService.changedObservable().subscribe(() => this._forceRefreshFiles());
+  }
+
+  private _updateProgress(progress: FileProgress[]) {
+    if (this.filesLocal) {
+      const byPath = new Map(progress.map((p) => [`${this.filesLocal.fullpath.replace(/\/$/, '')}/${p.path}.part`, p]));
+      this._updateFile(this.filesLocal, byPath);
+      this.currentFilesSubjectLocal.next(this.filesLocal);
+    }
+  }
+
+  private _updateFile(file: FilesFile, byPath: Map<string, FileProgress>) {
+    if (file.isDirectory) {
+      file.children.forEach((child) => this._updateFile(child, byPath));
+      file.downloaded = file.children.reduce((sum, child) => sum + child.downloaded, 0);
+      return;
+    }
+    const progress = byPath.get(file.fullpath);
+    if (progress) {
+      file.downloaded = progress.downloaded;
+      file.downloadStarted = progress.downloadStarted;
+    }
   }
 
   private _refreshFiles(noTimeout = false) {
@@ -46,7 +74,9 @@ export class FilesFilesService {
         .then((filesTable) => {
           FilesFilesService._refreshIsRunning = false;
           //this.logger.debug(filesTable[0]);
+          this.filesLocal = filesTable[0];
           this.currentFilesSubjectLocal.next(filesTable[0]);
+          this._progressService.follow();
           this.currentFilesSubjectNas.next(filesTable[1]);
           if (!noTimeout) {
             setTimeout(() => {
@@ -161,6 +191,8 @@ export class FilesFilesService {
         .toPromise()
         .then(() => {
           //this.logger.debug('removeFile OK');
+          // the removed file must not come back with the next progress
+          this.filesLocal = undefined;
           resolve();
         })
         .catch((error) => {

@@ -83,11 +83,11 @@
     }
   </mat-menu>
 </div>
-<div class="progress" title="{{(100 * file?.downloaded/file?.size).toFixed(0) + '% ' + getEta()}}">
+<div class="progress" title="{{(100 * file?.downloaded/file?.size).toFixed(0) + '% ' + eta}}">
   <mat-progress-bar mode="determinate" value="{{100 * file?.downloaded/file?.size}}" color="{{file?.downloaded === file?.size ? 'primary' : 'warn'}}"></mat-progress-bar>
 </div>
 <div class="info">
-  <span class="done"> </span>
+  <span class="done">{{progressLabel}}</span>
   <span class="size">{{file?.size | bytesSize}}</span>
   <span class="date">{{formatDate(file?.modifiedDate)}}</span>
 </div>

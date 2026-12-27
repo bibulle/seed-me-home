@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { ApiReturn, RtorrentTorrent } from '@seed-me-home/models';
+import { ApiReturn, FileProgress, RtorrentTorrent } from '@seed-me-home/models';
 import { Observable, ReplaySubject, Subject } from 'rxjs';
 import { NotificationService } from '../../notification/notification.service';
+import { ProgressService } from '../../progress/progress.service';
 import { RefreshService } from '../../refresh/refresh.service';
 
 @Injectable({
@@ -15,10 +16,47 @@ export class RtorrentTorrentsService {
   API_URL = '/api/rtorrent/torrents';
 
   private readonly currentTorrentsSubject: Subject<RtorrentTorrent[]>;
+  private torrents: RtorrentTorrent[];
 
   //noinspection JSUnusedLocalSymbols
-  constructor(private readonly httpClient: HttpClient, private readonly _notificationService: NotificationService, private readonly _refreshService: RefreshService) {
-    this.currentTorrentsSubject = new ReplaySubject<RtorrentTorrent[]>();
+  constructor(
+    private readonly httpClient: HttpClient,
+    private readonly _notificationService: NotificationService,
+    private readonly _refreshService: RefreshService,
+    private readonly _progressService: ProgressService
+  ) {
+    this.currentTorrentsSubject = new ReplaySubject<RtorrentTorrent[]>(1);
+
+    this._progressService.progressObservable().subscribe((progress) => this._updateProgress(progress));
+    this._progressService.addNeed(
+      () => this.currentTorrentsSubject.observers.length > 0 && this.torrents?.some((torrent) => torrent.complete && torrent.shouldDownload && torrent.downloaded < torrent.size)
+    );
+    this._progressService.changedObservable().subscribe(() => this._forceRefreshTorrents());
+  }
+
+  private _setTorrents(torrents: RtorrentTorrent[]) {
+    this.torrents = torrents;
+    this.currentTorrentsSubject.next(torrents);
+    this._progressService.follow();
+  }
+
+  private _updateProgress(progress: FileProgress[]) {
+    let isUpdated = false;
+    this.torrents?.forEach((torrent) => {
+      torrent.files?.forEach((file) => {
+        const p = progress.find(({ path, size }) => `/${file.fullpath}`.endsWith(`/${path}`) && +size === +file.size);
+        if (p) {
+          file.downloaded = p.downloaded;
+          isUpdated = true;
+        }
+      });
+      if (torrent.files?.length) {
+        torrent.downloaded = torrent.files.reduce((sum, file) => sum + (file.downloaded ?? 0), 0);
+      }
+    });
+    if (isUpdated) {
+      this.currentTorrentsSubject.next(this.torrents);
+    }
   }
 
   private _refreshTorrents(noTimeout = false) {
@@ -28,7 +66,7 @@ export class RtorrentTorrentsService {
       this._loadTorrents()
         .then((torrents) => {
           RtorrentTorrentsService._refreshIsRunning = false;
-          this.currentTorrentsSubject.next(torrents);
+          this._setTorrents(torrents);
           if (!noTimeout) {
             setTimeout(() => {
               this._refreshTorrents();
@@ -108,7 +146,7 @@ export class RtorrentTorrentsService {
       .toPromise()
       .then((data: ApiReturn) => {
         const torrents = data.data as RtorrentTorrent[];
-        this.currentTorrentsSubject.next(torrents);
+        this._setTorrents(torrents);
       })
       .catch((error) => {
         this._notificationService.handleError(error);
@@ -124,7 +162,7 @@ export class RtorrentTorrentsService {
       .toPromise()
       .then((data: ApiReturn) => {
         const torrents = data.data as RtorrentTorrent[];
-        this.currentTorrentsSubject.next(torrents);
+        this._setTorrents(torrents);
       })
       .catch((error) => {
         this._notificationService.handleError(error);
@@ -140,7 +178,7 @@ export class RtorrentTorrentsService {
       .toPromise()
       .then((data: ApiReturn) => {
         const torrents = data.data as RtorrentTorrent[];
-        this.currentTorrentsSubject.next(torrents);
+        this._setTorrents(torrents);
       })
       .catch((error) => {
         this._notificationService.handleError(error);
@@ -158,7 +196,7 @@ export class RtorrentTorrentsService {
       .toPromise()
       .then((data: ApiReturn) => {
         const torrents = data.data as RtorrentTorrent[];
-        this.currentTorrentsSubject.next(torrents);
+        this._setTorrents(torrents);
       })
       .catch((error) => {
         this._notificationService.handleError(error);

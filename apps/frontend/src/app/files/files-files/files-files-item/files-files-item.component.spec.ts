@@ -98,6 +98,20 @@ describe('FilesFilesItemComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should display the progress only during the download', () => {
+    const label = (downloaded: number, downloadStarted?: Date) => {
+      component.file = { ...files1, children: [], size: 1000, downloaded, downloadStarted };
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      return fixture.debugElement.query(By.css('.info .done')).nativeElement.textContent;
+    };
+    expect(label(0)).toBe('');
+    expect(label(1000)).toBe('');
+    expect(label(5, new Date(Date.now() - 60000))).toBe('0 %');
+    expect(label(999)).toBe('99 %');
+    expect(label(500, new Date(Date.now() - 60000))).toMatch(/^50 % · .+/);
+  });
+
   it('should display items value', () => {
     component.file = files1;
     // the REST API returns strings instead of dates
