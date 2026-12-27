@@ -23,6 +23,9 @@ RUN npm ci --omit=dev
 FROM node:24-slim
 WORKDIR /usr/src
 
+# The package managers are not used at runtime: without them, no need to follow their vulnerabilities
+RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn* /opt/yarn*
+
 ENV NODE_ENV=production
 ENV PORT=3000
 # AUTHENT_JWT_SECRET, USERS_AUTHORIZED and USERS_ADMIN must be given at runtime
