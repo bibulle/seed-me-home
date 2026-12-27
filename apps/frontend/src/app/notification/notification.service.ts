@@ -20,6 +20,14 @@ export class NotificationService {
     });
   }
 
+  info(mess: string, ...args: any[]) {
+    this.logger.info(mess);
+
+    this._prepareMessage(mess, ...args).then((translated) => {
+      this._display(translated, 5000, ['info']);
+    });
+  }
+
   private _display(message: string, duration: number, extraClasses: [string]) {
     const config = new MatSnackBarConfig();
     config.duration = duration;

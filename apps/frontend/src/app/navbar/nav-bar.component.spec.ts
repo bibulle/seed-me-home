@@ -158,13 +158,13 @@ describe('NavBarComponent', () => {
     const compiled = fixture.debugElement.nativeElement;
 
     expect(compiled.querySelectorAll('#nav-bar-reload').length).toEqual(0);
-    expect(jest.spyOn(notificationService, 'error')).toHaveBeenCalledTimes(0);
+    expect(jest.spyOn(notificationService, 'info')).toHaveBeenCalledTimes(0);
 
     environmentService.versionChanged$.next(true);
     fixture.detectChanges();
 
     expect(compiled.querySelectorAll('#nav-bar-reload').length).toEqual(1);
-    expect(jest.spyOn(notificationService, 'error')).toHaveBeenCalledTimes(1);
+    expect(jest.spyOn(notificationService, 'info')).toHaveBeenCalledTimes(1);
 
     const reload = jest.spyOn(WindowService, 'reload').mockImplementation();
 
@@ -203,6 +203,7 @@ class EnvironmentServiceMock {
 }
 class NotificationServiceMock {
   error() {}
+  info() {}
 }
 class TranslateServiceStub {
   //noinspection JSUnusedGlobalSymbols
