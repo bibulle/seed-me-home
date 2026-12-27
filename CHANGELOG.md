@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. It is maintained by [release-please](https://github.com/googleapis/release-please) from the [Conventional Commits](https://www.conventionalcommits.org/): do not edit it by hand.
 
+## [2.2.1](https://github.com/bibulle/seed-me-home/compare/v2.2.0...v2.2.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** upgrade Nest 9 to 12 ([ab1b801](https://github.com/bibulle/seed-me-home/commit/ab1b80154dbaf134a9ac0fdbcd117095548c7248))
+* **deps:** upgrade Nx 15 to 24 and Angular 15 to 22 ([f6098a0](https://github.com/bibulle/seed-me-home/commit/f6098a06d9423b863dc370c7a7b050a27337fbf2))
+* **deps:** upgrade Nx, Angular and Nest to their latest versions ([56e7b51](https://github.com/bibulle/seed-me-home/commit/56e7b519307c90e95969beed9ef07aea674a5e55))
+
 ## [2.2.0](https://github.com/bibulle/seed-me-home/compare/v2.1.0...v2.2.0) (2026-12-26)
 
 
