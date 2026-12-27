@@ -1,20 +1,160 @@
-# SeedMeHome2
+# Seed me home
 
-This project was generated using [Nx](https://nx.dev).
+Follows the torrents of a remote seedbox, brings the finished files home, and helps to sort them on a NAS.
 
-<p align="center"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="450"></p>
+- **Torrents**: list, pause, start or remove the torrents of the seedbox (rTorrent), and choose the ones to bring home.
+- **Automatic download**: the finished files are downloaded from the seedbox with SFTP. An interrupted download starts again where it stopped. Above 5 GB, the download must be asked by hand.
+- **Files**: browse the downloaded files and the NAS, move a file to the movies or the series with a cleaned name, remove it, or download it in the browser. The browser can resume an interrupted download.
+- **Live progress**: while something is being downloaded, the progress is updated every 2 seconds.
+- Google sign-in, for the listed users only. English and French.
 
-🔎 **Nx is a set of Extensible Dev Tools for Monorepos.**
+## How it works
 
-## Security configuration
+```mermaid
+flowchart LR
+  browser([Browser]) --> nginx[nginx: frontend]
+  nginx -->|/api| backend
+  backend -->|XML-RPC| rtorrent[(Seedbox: rTorrent)]
+  downloader -->|SFTP| rtorrent
+  downloader --> files[(downloaded)]
+  backend --> files
+  backend --> nas[(NAS)]
+  backend <-->|progress files| downloader
+```
 
-The backend refuses to start if the first two variables are missing or unsafe.
+| Directory          | Content                                                                             |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| `apps/frontend`    | Angular and Material application                                                    |
+| `apps/backend`     | Nest API, under `/api`                                                              |
+| `apps/downloader`  | Nest process without API: downloads the files of the seedbox, 4 at the same time    |
+| `libs/models`      | Types shared by the applications                                                    |
+| `libs/progression` | Progress of each file, one JSON file each, shared by the backend and the downloader |
+| `tools/dev`        | Scripts of the development environment                                              |
 
-| Variable             | Content                                                                                                     |
-| -------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `AUTHENT_JWT_SECRET` | Private random value, for example the result of `openssl rand -hex 32`                                      |
-| `USERS_AUTHORIZED`   | Google emails or Google account ids of the users, separated by commas. Display names are no longer accepted |
-| `USERS_ADMIN`        | Same format. Administrators must also be in `USERS_AUTHORIZED`                                              |
+The backend and the downloader only communicate with the files of `PATH_PROGRESS`: there is no database. A file being downloaded has the extension `.part`.
+
+## Configuration
+
+Everything is configured with environment variables. "Both" means the backend and the downloader.
+
+### Security
+
+The backend refuses to start if `AUTHENT_JWT_SECRET` or `USERS_AUTHORIZED` is missing or unsafe.
+
+| Variable                      | Used by | Content                                                                                                     |
+| ----------------------------- | ------- | ----------------------------------------------------------------------------------------------------------- |
+| `AUTHENT_JWT_SECRET`          | backend | Private random value, for example the result of `openssl rand -hex 32`                                      |
+| `USERS_AUTHORIZED`            | backend | Google emails or Google account ids of the users, separated by commas. Display names are not accepted       |
+| `USERS_ADMIN`                 | backend | Same format. Administrators must also be in `USERS_AUTHORIZED`. Only they can see and change the torrents   |
+| `AUTHENT_GOOGLE_CLIENTID`     | backend | [Google OAuth client](https://console.cloud.google.com/apis/credentials), of type "Web application"         |
+| `AUTHENT_GOOGLE_CLIENTSECRET` | backend | Secret of this client                                                                                       |
+| `AUTHENT_GOOGLE_CALLBACKURL`  | backend | `https://<public address>/api/authentication/google/callback`, also declared as redirect URI in this client |
+
+### Directories
+
+| Variable        | Used by | Content                                                                  |
+| --------------- | ------- | ------------------------------------------------------------------------ |
+| `PATH_DOWNLOAD` | both    | Files brought home                                                       |
+| `PATH_PROGRESS` | both    | Progress of the downloads. The same directory for both, or nothing works |
+| `PATH_NAS`      | backend | NAS                                                                      |
+| `PATH_MOVIES`   | backend | Movies, relative to `PATH_NAS`                                           |
+| `PATH_SERIES`   | backend | Series, relative to `PATH_NAS`                                           |
+
+### Seedbox
+
+Without `SEEDBOX_MODE`, nothing is asked to the seedbox: the application only manages the files.
+
+| Variable                               | Used by    | Content                                                                               |
+| -------------------------------------- | ---------- | ------------------------------------------------------------------------------------- |
+| `SEEDBOX_MODE`                         | both       | `xmlrpc` to use a seedbox                                                             |
+| `SEEDBOX_HOST`, `SEEDBOX_PORT`         | backend    | Address of the XML-RPC interface of rTorrent                                          |
+| `SEEDBOX_PATH`                         | backend    | Its path, for example `/RPC2`                                                         |
+| `SEEDBOX_USER`, `SEEDBOX_PASS`         | backend    | Its account, if needed                                                                |
+| `SEEDBOX_FTP_HOST`, `SEEDBOX_FTP_PORT` | downloader | Address of the SFTP server                                                            |
+| `SEEDBOX_FTP_USER`, `SEEDBOX_FTP_PASS` | downloader | Its account                                                                           |
+| `SEEDBOX_FTP_PATH`                     | both       | Directory of the finished torrents: the same path with SFTP and in the rTorrent files |
+| `SEEDBOX_FTP_DISABLED`                 | downloader | `true` to download nothing                                                            |
+
+### Others
+
+| Variable    | Used by | Default                     | Content                                                |
+| ----------- | ------- | --------------------------- | ------------------------------------------------------ |
+| `PORT`      | backend | `4002`, `3000` in the image | Port of the API                                        |
+| `LOG_LEVEL` | both    | `LOG`                       | `VERBOSE`, `DEBUG`, `LOG`, or `WARN` (with the errors) |
+
+## Development
+
+### With Docker
+
+Nothing else to install: this starts the application and a small seedbox (rTorrent and SFTP) to try everything without risk.
+
+```bash
+docker compose up --build --watch
+```
+
+The application is on <http://localhost:4200> and ruTorrent on <http://localhost:8080>. The sources are copied in the container at each change, and the application restarts by itself.
+
+Add a torrent with random content (name, then size in MB). The download starts within a minute.
+
+```bash
+docker compose exec app node tools/dev/sample-torrent.mjs My.Movie.2021 300
+```
+
+Open a session without Google: paste the result in the console of the browser. Add `--user` to not be administrator.
+
+```bash
+docker compose exec app node tools/dev/token.mjs
+```
+
+To sign in with Google, copy `.env.example` to `.env` and fill it.
+
+Stop everything and remove the data of this environment:
+
+```bash
+docker compose down --volumes
+```
+
+### Without Docker
+
+With Node 24.15 or later, and the variables above in the environment or in a `.env` file at the root (read by Nx):
+
+```bash
+npm ci
+```
+
+```bash
+npx nx run-many --target=serve --projects=frontend,backend,downloader
+```
+
+The development server sends `/api` to the backend, on port 4002.
+
+### Checks
+
+The CI runs the same ones on each pull request.
+
+```bash
+npm test
+```
+
+```bash
+npm run lint
+```
+
+```bash
+npm run build
+```
+
+## Deployment
+
+One image contains the three applications. It runs as three containers which share their volumes:
+
+| Container  | Image                  | Command                                                                                | Volumes                                         |
+| ---------- | ---------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| backend    | `bibulle/seed-me-home` | default one: copies the frontend in `/frontend`, then starts the API on port 3000      | `/frontend`, `/nas`, `/downloaded`, `/progress` |
+| downloader | `bibulle/seed-me-home` | `node dist/apps/downloader/main.js`                                                    | `/downloaded`, `/progress`                      |
+| web server | `nginx`                | serves `/frontend`, answers `index.html` to unknown paths, sends `/api` to the backend | `/frontend`                                     |
+
+`GET /api/health` is public, and tells if the backend is alive and its version. The production runs on Kubernetes, described in the repository `myKubernetesConfig` and deployed by ArgoCD.
 
 ## Docker image
 
@@ -38,94 +178,3 @@ Versions are managed by [release-please](https://github.com/googleapis/release-p
 3. Merging the Release PR creates the release `vX.Y.Z`, publishes `bibulle/seed-me-home:VX.Y.Z` and updates `myKubernetesConfig`, then ArgoCD deploys.
 
 GitHub secrets: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` and `ACTIONS_TOKEN` (write access to `myKubernetesConfig`). In the repository settings, _Actions > General > Workflow permissions_, "Allow GitHub Actions to create and approve pull requests" must be checked.
-
-## Quick Start & Documentation
-
-[Nx Documentation](https://nx.dev/angular)
-
-[10-minute video showing all Nx features](https://nx.dev/angular/getting-started/what-is-nx)
-
-[Interactive Tutorial](https://nx.dev/angular/tutorial/01-create-application)
-
-## Adding capabilities to your workspace
-
-Nx supports many plugins which add capabilities for developing different types of applications and different tools.
-
-These capabilities include generating applications, libraries, etc as well as the devtools to test, and build projects as well.
-
-Below are our core plugins:
-
-- [Angular](https://angular.io)
-  - `ng add @nx/angular`
-- [React](https://reactjs.org)
-  - `ng add @nrwl/react`
-- Web (no framework frontends)
-  - `ng add @nrwl/web`
-- [Nest](https://nestjs.com)
-  - `ng add @nrwl/nest`
-- [Express](https://expressjs.com)
-  - `ng add @nrwl/express`
-- [Node](https://nodejs.org) 24.15 or later
-  - `ng add @nx/node`
-
-There are also many [community plugins](https://nx.dev/nx-community) you could add.
-
-## Generate an application
-
-Run `ng g @nx/angular:app my-app` to generate an application.
-
-> You can use any of the plugins above to generate applications as well.
-
-When using Nx, you can create multiple applications and libraries in the same workspace.
-
-## Generate a library
-
-Run `ng g @nx/angular:lib my-lib` to generate a library.
-
-> You can also use any of the plugins above to generate libraries as well.
-
-Libraries are sharable across libraries and applications. They can be imported from `@seed-me-home/mylib`.
-
-## Development server
-
-Run `ng serve my-app` for a dev server. Navigate to http://localhost:4200/. The app will automatically reload if you change any of the source files.
-
-## Code scaffolding
-
-Run `ng g component my-component --project=my-app` to generate a new component.
-
-## Build
-
-Run `ng build my-app` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
-
-## Running unit tests
-
-Run `ng test my-app` to execute the unit tests via [Jest](https://jestjs.io).
-
-Run `nx affected:test` to execute the unit tests affected by a change.
-
-## Running end-to-end tests
-
-Run `ng e2e my-app` to execute the end-to-end tests via [Cypress](https://www.cypress.io).
-
-Run `nx affected:e2e` to execute the end-to-end tests affected by a change.
-
-## Understand your workspace
-
-Run `nx dep-graph` to see a diagram of the dependencies of your projects.
-
-## Further help
-
-Visit the [Nx Documentation](https://nx.dev/angular) to learn more.
-
-## ☁ Nx Cloud
-
-### Computation Memoization in the Cloud
-
-<p align="center"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-cloud-card.png"></p>
-
-Nx Cloud pairs with Nx in order to enable you to build and test code more rapidly, by up to 10 times. Even teams that are new to Nx can connect to Nx Cloud and start saving time instantly.
-
-Teams using Nx gain the advantage of building full-stack applications with their preferred framework alongside Nx’s advanced code generation and project dependency graph, plus a unified experience for both frontend and backend developers.
-
-Visit [Nx Cloud](https://nx.app/) to learn more.

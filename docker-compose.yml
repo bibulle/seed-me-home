@@ -1,0 +1,81 @@
+# Development environment: the application, and a small seedbox (rTorrent and SFTP) to try it.
+# See "Development" in README.md. Never use it in production: the passwords below are public.
+name: seed-me-home-dev
+
+services:
+  # frontend (http://localhost:4200), backend and downloader, restarted when the sources change
+  app:
+    build:
+      context: .
+      target: dev
+    init: true
+    ports:
+      - '127.0.0.1:4200:4200'
+    environment:
+      AUTHENT_JWT_SECRET: ${AUTHENT_JWT_SECRET:-public-secret-for-the-development-only}
+      AUTHENT_GOOGLE_CLIENTID: ${AUTHENT_GOOGLE_CLIENTID:-none}
+      AUTHENT_GOOGLE_CLIENTSECRET: ${AUTHENT_GOOGLE_CLIENTSECRET:-none}
+      AUTHENT_GOOGLE_CALLBACKURL: http://localhost:4200/api/authentication/google/callback
+      USERS_AUTHORIZED: ${USERS_AUTHORIZED:-dev@example.com}
+      USERS_ADMIN: ${USERS_ADMIN:-dev@example.com}
+      LOG_LEVEL: ${LOG_LEVEL:-LOG}
+      PATH_DOWNLOAD: /downloaded
+      PATH_NAS: /nas
+      PATH_MOVIES: movies
+      PATH_SERIES: series
+      PATH_PROGRESS: /progress
+      SEEDBOX_MODE: xmlrpc
+      SEEDBOX_HOST: rtorrent
+      SEEDBOX_PORT: 8000
+      SEEDBOX_PATH: /RPC2
+      SEEDBOX_FTP_HOST: sftp
+      SEEDBOX_FTP_PORT: 22
+      SEEDBOX_FTP_USER: dev
+      SEEDBOX_FTP_PASS: dev
+      SEEDBOX_FTP_PATH: /downloads/complete
+    volumes:
+      - downloaded:/downloaded
+      - nas:/nas
+      - progress:/progress
+      # only for tools/dev/sample-torrent.mjs
+      - seedbox:/downloads
+    depends_on:
+      rtorrent:
+        condition: service_healthy
+      sftp:
+        condition: service_started
+    develop:
+      watch:
+        - { action: sync, path: ./apps, target: /usr/src/apps }
+        - { action: sync, path: ./libs, target: /usr/src/libs }
+        - { action: sync, path: ./tools, target: /usr/src/tools }
+        - { action: rebuild, path: ./package-lock.json }
+        - { action: rebuild, path: ./nx.json }
+        - { action: rebuild, path: ./tsconfig.base.json }
+
+  # ruTorrent: http://localhost:8080
+  rtorrent:
+    image: crazymax/rtorrent-rutorrent:latest
+    environment:
+      RT_LOG_LEVEL: info
+    ports:
+      - '127.0.0.1:8080:8080'
+    volumes:
+      - rtorrent:/data
+      - seedbox:/downloads
+
+  # The same files as rTorrent, with the same paths
+  sftp:
+    image: atmoz/sftp:alpine
+    command: dev:dev:1000
+    # slow on purpose, to have the time to see the downloads
+    cpus: 0.03
+    volumes:
+      - seedbox:/home/dev/downloads:ro
+
+volumes:
+  downloaded:
+  nas:
+  progress:
+  rtorrent:
+  seedbox:

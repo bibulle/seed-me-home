@@ -5,3 +5,8 @@ node_modules
 dist
 coverage
 tmp
+.env
+.nx
+downloaded
+progress
+nas

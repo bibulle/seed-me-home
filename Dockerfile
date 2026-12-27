@@ -1,5 +1,5 @@
-# ------------- Build
-FROM node:24 AS build
+# ------------- Sources
+FROM node:24 AS sources
 WORKDIR /usr/src
 
 COPY package*.json ./
@@ -9,6 +9,17 @@ RUN npm ci
 COPY nx.json tsconfig.base.json eslint.config.mjs jest.config.ts jest.preset.js ./
 COPY libs libs
 COPY apps apps
+
+# ------------- Development (only for docker-compose.yml)
+FROM sources AS dev
+COPY tools tools
+# Nx disables in containers its daemon, which restarts the backend and the downloader when the sources change
+ENV NX_DAEMON=true
+EXPOSE 4200
+CMD ["/bin/sh", "-c", "mkdir -p /nas/movies /nas/series && exec npx nx run-many --target=serve --configuration=docker --projects=frontend,backend,downloader --output-style=stream"]
+
+# ------------- Build
+FROM sources AS build
 RUN npx nx run-many --parallel --target=build --configuration=production --projects=frontend,backend,downloader
 
 # ------------- Dependencies of the servers (the full image can compile the native modules)
