@@ -1,7 +1,7 @@
 <mat-card appearance="outlined">
   <mat-card-header>{{'title.rtorrent.torrents' | translate}}</mat-card-header>
   <mat-card-content>
-    @for (torrent of rtorrentTorrents; track torrent; let i = $index) {
+    @for (torrent of rtorrentTorrents; track torrent.hash; let i = $index) {
       <seed-me-home-rtorrent-torrent-item
         [index]="i"
         [torrent]="torrent"

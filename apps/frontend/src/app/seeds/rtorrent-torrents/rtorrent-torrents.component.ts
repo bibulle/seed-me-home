@@ -77,7 +77,8 @@ export class RtorrentTorrentsComponent implements OnInit, OnDestroy {
       if (ret === 0) {
         ret = r1.addtime - r2.addtime;
       }
-      return ret;
+      // always the same order, even when nothing differs
+      return ret || r1.name.localeCompare(r2.name);
     });
     if (this.sortDirection === 'desc') {
       this.rtorrentTorrents.reverse();

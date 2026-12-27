@@ -1,3 +1,3 @@
 # models
 
-This library was generated with [Nx](https://nx.dev).
+Types shared by the frontend, the backend and the downloader.

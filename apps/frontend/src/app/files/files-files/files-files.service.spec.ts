@@ -137,7 +137,50 @@ describe('FilesFilesService', () => {
       expect(req.request.method).toBe('GET');
       req.flush(goodAnswer2);
 
+      // a file is being downloaded
+      httpMock.expectOne('/api/files_api/progress').flush({ data: [] });
+
       jest.clearAllTimers();
+    });
+
+    it('should follow the running download, then load the files again', async () => {
+      const file = (path: string, size: number, downloaded: number, children = []) => ({
+        path,
+        fullpath: `/downloaded${path}`,
+        size,
+        downloaded,
+        isDirectory: children.length > 0,
+        modifiedDate: new Date(0),
+        children,
+      });
+      const load = (downloaded: number) => {
+        httpMock
+          .expectOne(service.API_URL_LOCAL)
+          .flush({ data: file('', 300, 200 + downloaded, [file('/done.mkv', 200, 200), file('/dir', 100, downloaded, [file('/dir/a.mkv.part', 100, downloaded)])]) });
+        httpMock.expectOne(service.API_URL_NAS).flush({ data: file('/nas', 0, 0) });
+      };
+      const received = [];
+      service.currentFilesObservableLocal().subscribe((files) => received.push([files.downloaded, files.children[1].downloaded, files.children[1].children[0].downloaded]));
+
+      service.startLoadingStats(true);
+      load(10);
+      await flushPromises();
+
+      jest.advanceTimersByTime(2000);
+      httpMock.expectOne('/api/files_api/progress').flush({ data: [{ path: 'dir/a.mkv', size: 100, downloaded: 60, downloadStarted: new Date(0) }] });
+      await flushPromises();
+
+      jest.advanceTimersByTime(2000);
+      httpMock.expectOne('/api/files_api/progress').flush({ data: [] });
+      await flushPromises();
+      load(100);
+      await flushPromises();
+
+      expect(received).toEqual([
+        [210, 10, 10],
+        [260, 60, 60],
+        [300, 100, 100],
+      ]);
     });
 
     it('should manage error if http response is Ko (and update after a while)', async () => {

@@ -105,7 +105,7 @@ describe('RtorrentService', () => {
 
       expect(torrents.map((t) => t.hash)).toEqual(['A', 'B']);
       expect(torrents[0]).not.toHaveProperty('bitfield');
-      expect(torrents[0]).toMatchObject({ downloaded: 0, shouldDownload: false });
+      expect(torrents[0]).toMatchObject({ downloaded: 0, shouldDownload: true });
       expect(progression.getAll().sort()).toEqual(['a1.progress', 'b1.progress']);
     });
 

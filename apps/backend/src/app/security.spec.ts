@@ -68,6 +68,7 @@ describe('API security', () => {
     ['GET', 'files_api/status'],
     ['GET', 'files_api/local'],
     ['GET', 'files_api/nas'],
+    ['GET', 'files_api/progress'],
     ['POST', 'files_api/remove'],
     ['POST', 'files_api/move'],
     ['GET', 'files_api/move/id'],
@@ -109,6 +110,51 @@ describe('API security', () => {
     expect(download.status).toBe(200);
     expect(download.headers.get('content-disposition')).toBe(`attachment; filename="l__t_ _1_.mkv"; filename*=UTF-8''l%E2%80%99%C3%A9t%C3%A9%20%221%22.mkv`);
     expect(await download.text()).toBe('movie');
+  });
+
+  it('should resume a download', async () => {
+    const response = await call('POST', 'files_api/download-link', token(false), { fullpath: join(root, 'downloaded', 'new.mkv') });
+    const url = `${baseUrl}${(await response.json()).data.url.replace(/^\/api\//, '')}`;
+
+    const whole = await fetch(url);
+    expect(whole.headers.get('accept-ranges')).toBe('bytes');
+    expect(whole.headers.get('content-length')).toBe('3');
+    expect(await whole.text()).toBe('new');
+    const etag = whole.headers.get('etag');
+    expect(etag).toMatch(/^"/);
+
+    const end = await fetch(url, { headers: { Range: 'bytes=1-', 'If-Range': etag } });
+    expect(end.status).toBe(206);
+    expect(end.headers.get('content-range')).toBe('bytes 1-2/3');
+    expect(end.headers.get('content-disposition')).toContain('new.mkv');
+    expect(await end.text()).toBe('ew');
+
+    expect((await fetch(url, { headers: { Range: 'bytes=10-' } })).status).toBe(416);
+
+    // the file has changed: start again from the beginning
+    writeFileSync(join(root, 'downloaded', 'new.mkv'), 'changed');
+    const changed = await fetch(url, { headers: { Range: 'bytes=1-', 'If-Range': etag } });
+    expect(changed.status).toBe(200);
+    expect(await changed.text()).toBe('changed');
+
+    rmSync(join(root, 'downloaded', 'new.mkv'));
+    expect((await fetch(url)).status).toBe(404);
+  });
+
+  it('should give the progress of the running downloads only', async () => {
+    const save = (name: string, value: number, shouldDownload = true) =>
+      writeFileSync(
+        join(root, 'progress', `${name}.progress`),
+        JSON.stringify({ type: 'torrent', value, size: 100, progress: value, shouldDownload, fullPath: `dir/${name}`, downloadStarted: new Date(0) })
+      );
+    save('waiting', 0);
+    save('running', 40);
+    save('stopped', 40, false);
+    save('done', 100);
+    writeFileSync(join(root, 'progress', 'being-written.progress'), '');
+
+    const response = await call('GET', 'files_api/progress', token(false));
+    expect((await response.json()).data).toEqual([{ path: 'dir/running', size: 100, downloaded: 40, downloadStarted: '1970-01-01T00:00:00.000Z' }]);
   });
 
   it('should not mix session tokens and download tokens', async () => {

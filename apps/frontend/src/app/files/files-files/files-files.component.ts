@@ -145,7 +145,8 @@ export class FilesFilesComponent implements OnInit, OnDestroy {
         if (ret === 0) {
           ret = new Date(f1.modifiedDate).getTime() - new Date(f2.modifiedDate).getTime();
         }
-        return ret;
+        // always the same order, even when nothing differs
+        return ret || f1.path.localeCompare(f2.path);
       });
       if (this.sortDirection === 'desc') {
         files.children.reverse();

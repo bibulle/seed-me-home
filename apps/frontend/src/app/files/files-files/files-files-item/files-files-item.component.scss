@@ -69,6 +69,14 @@
     width: 10.5em;
   }
 
+  .info .done {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .header span {
     cursor: pointer;
   }

@@ -74,6 +74,10 @@
         },
         "development": {
           "buildTarget": "frontend:build:development"
+        },
+        "docker": {
+          "buildTarget": "frontend:build:development",
+          "host": "0.0.0.0"
         }
       },
       "readyWhen": {

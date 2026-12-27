@@ -40,6 +40,51 @@ describe('RtorrentTorrentsService', () => {
     expect(service).toBeTruthy();
   });
 
+  it('should follow the running download, then load the torrents again', async () => {
+    const load = (downloaded: number) =>
+      httpMock.expectOne(service.API_URL).flush({
+        data: [
+          {
+            hash: 'h',
+            name: 'dir',
+            size: 300,
+            downloaded: 200 + downloaded,
+            complete: true,
+            shouldDownload: true,
+            files: [
+              { fullpath: '/torrents/dir/a.mkv', size: 200, downloaded: 200 },
+              { fullpath: '/torrents/dir/b.mkv', size: 100, downloaded },
+            ],
+          },
+        ],
+      });
+    const received = [];
+    service.currentTorrentsObservable().subscribe((torrents) => received.push(torrents[0].downloaded));
+
+    service.startLoadingTorrents(true);
+    load(10);
+    await flushPromises();
+
+    jest.advanceTimersByTime(2000);
+    httpMock.expectOne('/api/files_api/progress').flush({
+      data: [
+        { path: 'dir/b.mkv', size: 100, downloaded: 60 },
+        // another file with the same name
+        { path: 'a.mkv', size: 50, downloaded: 1 },
+      ],
+    });
+    await flushPromises();
+
+    jest.advanceTimersByTime(2000);
+    httpMock.expectOne('/api/files_api/progress').flush({ data: [] });
+    await flushPromises();
+    load(100);
+    await flushPromises();
+
+    expect(received).toEqual([210, 260, 300]);
+    jest.clearAllTimers();
+  });
+
   describe('getTorrents', () => {
     const goodAnswer1: ApiReturn = {
       environment: new Environment(),

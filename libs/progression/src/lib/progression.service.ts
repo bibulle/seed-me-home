@@ -30,6 +30,13 @@ export class ProgressionService {
     return readdirSync(this._pathProgress);
   }
 
+  /** The files being downloaded: already started, not finished and not stopped */
+  getRunning(): Progression[] {
+    return this.getAll()
+      .map((file) => this.getProgressionFromPath(file))
+      .filter((progress) => progress && progress.shouldDownload && progress.value > 0 && progress.value < progress.size);
+  }
+
   tellProgressionUseful(fullPath: string) {
     fullPath = this.cleanFullFileName(fullPath);
 
