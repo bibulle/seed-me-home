@@ -5,7 +5,7 @@ import { NGXLogger } from 'ngx-logger';
 import { firstValueFrom, Observable, ReplaySubject, Subject } from 'rxjs';
 import { String } from 'typescript-string-operations';
 import { NotificationService } from '../../notification/notification.service';
-import { ProgressService } from '../../progress/progress.service';
+import { ProgressService } from '../../live-progress/progress.service';
 import { RefreshService } from '../../refresh/refresh.service';
 import { FilesCleanerService } from '../files-cleaner/files-cleaner.service';
 

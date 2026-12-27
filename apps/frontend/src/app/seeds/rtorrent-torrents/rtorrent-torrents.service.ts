@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { ApiReturn, FileProgress, RtorrentTorrent } from '@seed-me-home/models';
 import { Observable, ReplaySubject, Subject } from 'rxjs';
 import { NotificationService } from '../../notification/notification.service';
-import { ProgressService } from '../../progress/progress.service';
+import { ProgressService } from '../../live-progress/progress.service';
 import { RefreshService } from '../../refresh/refresh.service';
 
 @Injectable({
