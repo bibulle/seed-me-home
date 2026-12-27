@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. It is maintained by [release-please](https://github.com/googleapis/release-please) from the [Conventional Commits](https://www.conventionalcommits.org/): do not edit it by hand.
 
+## [2.2.2](https://github.com/bibulle/seed-me-home/compare/v2.2.1...v2.2.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** remove the known vulnerabilities of the servers and of the image ([4a9db6b](https://github.com/bibulle/seed-me-home/commit/4a9db6b5fb0701cbd35f7b99a39dc5d575205130))
+* **frontend:** stop logging an available update as an error ([8c60fe3](https://github.com/bibulle/seed-me-home/commit/8c60fe330331b273628b02c0c36087e98e238ccf))
+* remove the known vulnerabilities and a misleading error log ([6339938](https://github.com/bibulle/seed-me-home/commit/633993873d016993be594919b3c95ce15d2c9e82))
+
 ## [2.2.1](https://github.com/bibulle/seed-me-home/compare/v2.2.0...v2.2.1) (2026-12-27)
 
 
