@@ -33,7 +33,7 @@ describe('NotificationService', () => {
   it('error method should console and notify (error)', async () => {
     const _aSnackBarOpen = jest.spyOn(aSnackBar, 'open');
     _aSnackBarOpen.mockImplementationOnce((message, actions, config) => {
-      expect(_aSnackBarOpen).toBeCalledTimes(1);
+      expect(_aSnackBarOpen).toHaveBeenCalledTimes(1);
       expect(message).toEqual('This is a test message');
       expect(config).toBeDefined();
       expect(config.panelClass).toEqual(['error']);
@@ -47,7 +47,7 @@ describe('NotificationService', () => {
   it('error method should translate if needed', async () => {
     const _aSnackBarOpen = jest.spyOn(aSnackBar, 'open');
     _aSnackBarOpen.mockImplementationOnce((message, actions, config) => {
-      expect(_aSnackBarOpen).toBeCalledTimes(1);
+      expect(_aSnackBarOpen).toHaveBeenCalledTimes(1);
       expect(message).toEqual('[this is a fake translation of This is a test message]');
       expect(config).toBeDefined();
       expect(config.panelClass).toEqual(['error']);
@@ -61,7 +61,7 @@ describe('NotificationService', () => {
   it('error method should add args if needed', async () => {
     const _aSnackBarOpen = jest.spyOn(aSnackBar, 'open');
     _aSnackBarOpen.mockImplementationOnce((message, actions, config) => {
-      expect(_aSnackBarOpen).toBeCalledTimes(1);
+      expect(_aSnackBarOpen).toHaveBeenCalledTimes(1);
       expect(message).toEqual('This is a test message - {"1":1} - ["two","three"]');
       expect(config).toBeDefined();
       expect(config.panelClass).toEqual(['error']);

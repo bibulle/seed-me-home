@@ -1,4 +1,4 @@
-import { Component, NgModule, OnDestroy, OnInit } from '@angular/core';
+import { Component, NgModule, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslateModule } from '@ngx-translate/core';
 import { BytesSizeModule } from '../../utils/pipes/bytes-size.pipe';
@@ -11,6 +11,8 @@ import { MatCardModule } from '@angular/material/card';
   selector: 'seed-me-home-files-status',
   templateUrl: './files-status.component.html',
   styleUrls: ['./files-status.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FilesStatusComponent implements OnInit, OnDestroy {
   filesStatus: FilesStatus;

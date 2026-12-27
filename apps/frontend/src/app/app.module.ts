@@ -2,7 +2,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 
 import { AppComponent } from './app.component';
-import { HTTP_INTERCEPTORS, HttpClient, HttpClientModule } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { MaterialModule } from './material.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AuthGuard, AuthGuardAdmin } from './authent/auth.guard';
@@ -38,10 +38,11 @@ registerLocaleData(localeEn, 'en');
 
 @NgModule({
   declarations: [AppComponent],
+  bootstrap: [AppComponent],
+  exports: [],
   imports: [
     BrowserModule,
     CommonModule,
-    HttpClientModule,
     JwtModule.forRoot({
       config: {
         tokenGetter: UserService.tokenGetter,
@@ -88,9 +89,8 @@ registerLocaleData(localeEn, 'en');
       multi: true,
     },
     { provide: HTTP_INTERCEPTORS, useClass: EnvironmentInterceptor, multi: true },
+    provideHttpClient(withXhr(), withInterceptorsFromDi()),
   ],
-  bootstrap: [AppComponent],
-  exports: [],
 })
 export class AppModule {}
 

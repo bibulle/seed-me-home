@@ -1,7 +1,8 @@
 import { NgModule, Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'bytesSize'
+  name: 'bytesSize',
+  standalone: false,
 })
 export class BytesSizePipe implements PipeTransform {
   transform(value: any, args?: any): any {
@@ -31,6 +32,6 @@ export class BytesSizePipe implements PipeTransform {
   imports: [],
   declarations: [BytesSizePipe],
   providers: [BytesSizePipe],
-  exports: [BytesSizePipe]
+  exports: [BytesSizePipe],
 })
 export class BytesSizeModule {}

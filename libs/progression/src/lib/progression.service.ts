@@ -133,7 +133,6 @@ export class ProgressionService {
     // remove the .progress if needed
     fullPath = fullPath.replace(/[.]progress$/, '');
 
-    // eslint-disable-next-line no-useless-escape
     return join(this._pathProgress, fullPath.replace(/[\\/]/g, '_') + '.progress');
   }
 

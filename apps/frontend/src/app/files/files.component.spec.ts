@@ -1,3 +1,4 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FilesComponent } from './files.component';
@@ -14,7 +15,7 @@ describe('FilesComponent', () => {
   beforeEach(waitForAsync(() => {
     //noinspection JSIgnoredPromiseFromCall
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot(), NotificationModule, FilesStatusModule, FilesFilesModule],
+      imports: [HttpClientTestingModule, TranslateModule.forRoot(), NotificationModule, FilesStatusModule, FilesFilesModule],
       declarations: [FilesComponent],
     }).compileComponents();
   }));

@@ -1,9 +1,13 @@
 import { Injectable } from '@angular/core';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class WindowService {
+  static reload() {
+    window.location.reload();
+  }
+
   static createWindow(url: string, name = 'Window', width = 500, height = 600) {
     if (url == null) {
       return null;

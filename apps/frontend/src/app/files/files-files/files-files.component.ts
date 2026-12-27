@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, NgModule, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, NgModule, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslateModule } from '@ngx-translate/core';
@@ -13,6 +13,8 @@ import { FilesFilesService } from './files-files.service';
   selector: 'seed-me-home-files-files',
   templateUrl: './files-files.component.html',
   styleUrls: ['./files-files.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FilesFilesComponent implements OnInit, OnDestroy {
   @Input()

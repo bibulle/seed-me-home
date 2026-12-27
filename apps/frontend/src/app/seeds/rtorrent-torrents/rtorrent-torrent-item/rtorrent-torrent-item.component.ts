@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Inject, Input, NgModule, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, NgModule, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { RtorrentTorrent } from '@seed-me-home/models';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -15,6 +15,8 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
   selector: 'seed-me-home-rtorrent-torrent-item',
   templateUrl: './rtorrent-torrent-item.component.html',
   styleUrls: ['./rtorrent-torrent-item.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RtorrentTorrentItemComponent implements OnInit {
   @Input()
@@ -77,6 +79,8 @@ export class RtorrentTorrentItemComponent implements OnInit {
   selector: 'seed-me-home-rtorrent-torrent-item-dialog',
   templateUrl: './rtorrent-torrent-item-dialog.component.html',
   styleUrls: ['./rtorrent-torrent-item-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class RtorrentTorrentItemDialogComponent {
   constructor(public dialogRef: MatDialogRef<RtorrentTorrentItemDialogComponent>, @Inject(MAT_DIALOG_DATA) public torrentName: string) {}

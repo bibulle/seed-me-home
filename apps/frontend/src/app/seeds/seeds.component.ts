@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, NgModule, OnInit } from '@angular/core';
+import { Component, NgModule, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { Environment } from '@seed-me-home/models';
 import { Subscription } from 'rxjs';
@@ -11,6 +11,8 @@ import { RtorrentTorrentsModule } from './rtorrent-torrents/rtorrent-torrents.co
   selector: 'seed-me-home-seeds',
   templateUrl: './seeds.component.html',
   styleUrls: ['./seeds.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class SeedsComponent implements OnInit {
   environment = new Environment();

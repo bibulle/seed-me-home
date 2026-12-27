@@ -7,7 +7,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { Config, UserService } from './user/user.service';
 import { Observable, Subject } from 'rxjs';
 import { User } from '@seed-me-home/models';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MaterialModule } from './material.module';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
@@ -79,8 +79,5 @@ class UserServiceMock {
   }
 }
 
-@Component({
-  selector: 'seed-me-home-nav-bar',
-  template: '<p>MockNavBarComponent</p>',
-})
+@Component({ standalone: false, selector: 'seed-me-home-nav-bar', changeDetection: ChangeDetectionStrategy.Eager, template: '<p>MockNavBarComponent</p>' })
 class MockNavBarComponent {}

@@ -1,52 +1,86 @@
-<div *ngIf="index===0" class="header">
-  <span class="name" (click)="toggleSort('name')" [class.unselected]="(sortItem!=='name')">
-    <mat-icon *ngIf="(sortItem!=='name') || (sortDirection!=='asc')">keyboard_arrow_down</mat-icon>
-    <mat-icon *ngIf="(sortItem==='name') && (sortDirection==='asc')">keyboard_arrow_up</mat-icon>
-    {{'name' | translate}}
-  </span>
-  <span class="done" (click)="toggleSort('progress')" [class.unselected]="(sortItem!=='progress')">
-    <mat-icon *ngIf="(sortItem!=='progress') || (sortDirection!=='asc')">keyboard_arrow_down</mat-icon>
-    <mat-icon *ngIf="(sortItem==='progress') && (sortDirection==='asc')">keyboard_arrow_up</mat-icon>
-    {{'progress' | translate}}
-  </span>
-  <span class="size"  (click)="toggleSort('size')" [class.unselected]="(sortItem!=='size')">
-    <mat-icon *ngIf="(sortItem!=='size') || (sortDirection!=='asc')">keyboard_arrow_down</mat-icon>
-    <mat-icon *ngIf="(sortItem==='size') && (sortDirection==='asc')">keyboard_arrow_up</mat-icon>
-    {{'size' | translate}}
-  </span>
-  <span class="date" (click)="toggleSort('date')" [class.unselected]="(sortItem!=='date')">
-    <mat-icon *ngIf="(sortItem!=='date') || (sortDirection!=='asc')">keyboard_arrow_down</mat-icon>
-    <mat-icon *ngIf="(sortItem==='date') && (sortDirection==='asc')">keyboard_arrow_up</mat-icon>
-    {{'added' | translate}}
-  </span>
-</div>
+@if (index===0) {
+  <div class="header">
+    <span class="name" (click)="toggleSort('name')" [class.unselected]="(sortItem!=='name')">
+      @if ((sortItem!=='name') || (sortDirection!=='asc')) {
+        <mat-icon>keyboard_arrow_down</mat-icon>
+      }
+      @if ((sortItem==='name') && (sortDirection==='asc')) {
+        <mat-icon>keyboard_arrow_up</mat-icon>
+      }
+      {{'name' | translate}}
+    </span>
+    <span class="done" (click)="toggleSort('progress')" [class.unselected]="(sortItem!=='progress')">
+      @if ((sortItem!=='progress') || (sortDirection!=='asc')) {
+        <mat-icon>keyboard_arrow_down</mat-icon>
+      }
+      @if ((sortItem==='progress') && (sortDirection==='asc')) {
+        <mat-icon>keyboard_arrow_up</mat-icon>
+      }
+      {{'progress' | translate}}
+    </span>
+    <span class="size"  (click)="toggleSort('size')" [class.unselected]="(sortItem!=='size')">
+      @if ((sortItem!=='size') || (sortDirection!=='asc')) {
+        <mat-icon>keyboard_arrow_down</mat-icon>
+      }
+      @if ((sortItem==='size') && (sortDirection==='asc')) {
+        <mat-icon>keyboard_arrow_up</mat-icon>
+      }
+      {{'size' | translate}}
+    </span>
+    <span class="date" (click)="toggleSort('date')" [class.unselected]="(sortItem!=='date')">
+      @if ((sortItem!=='date') || (sortDirection!=='asc')) {
+        <mat-icon>keyboard_arrow_down</mat-icon>
+      }
+      @if ((sortItem==='date') && (sortDirection==='asc')) {
+        <mat-icon>keyboard_arrow_up</mat-icon>
+      }
+      {{'added' | translate}}
+    </span>
+  </div>
+}
 <div class="title">
-  <mat-icon *ngIf="file && !file.isDirectory && (file?.downloaded !== file?.size) && (file?.downloaded === 0)"
-            color="warn"
-            title="{{ 'seed.seedbox.downloaded' | translate}}"
-  >save_alt</mat-icon>
-  <mat-icon *ngIf="file && !file.isDirectory && (file?.downloaded !== file?.size) && (file?.downloaded !== 0)"
-            color="primary"
-            title="{{ 'seed.local.download' | translate}}"
-  >save_alt</mat-icon>
-  <mat-icon *ngIf="file && !file.isDirectory && (file?.downloaded === file?.size)"
-            color="primary"
-            title="{{ 'seed.done' | translate}}"
-  >done</mat-icon>
-  <mat-icon *ngIf="file && file.isDirectory && !open"
-            color="{{file?.downloaded === file?.size ? 'primary' : 'warn'}}"
-            (click)="toggleOpen()"
-  >chevron_right</mat-icon>
-  <mat-icon *ngIf="file && file.isDirectory && open"
-            color="{{file?.downloaded === file?.size ? 'primary' : 'warn'}}"
-            (click)="toggleOpen()"
-  >expand_more</mat-icon>
+  @if (file && !file.isDirectory && (file?.downloaded !== file?.size) && (file?.downloaded === 0)) {
+    <mat-icon
+      color="warn"
+      title="{{ 'seed.seedbox.downloaded' | translate}}"
+    >save_alt</mat-icon>
+  }
+  @if (file && !file.isDirectory && (file?.downloaded !== file?.size) && (file?.downloaded !== 0)) {
+    <mat-icon
+      color="primary"
+      title="{{ 'seed.local.download' | translate}}"
+    >save_alt</mat-icon>
+  }
+  @if (file && !file.isDirectory && (file?.downloaded === file?.size)) {
+    <mat-icon
+      color="primary"
+      title="{{ 'seed.done' | translate}}"
+    >done</mat-icon>
+  }
+  @if (file && file.isDirectory && !open) {
+    <mat-icon
+      color="{{file?.downloaded === file?.size ? 'primary' : 'warn'}}"
+      (click)="toggleOpen()"
+    >chevron_right</mat-icon>
+  }
+  @if (file && file.isDirectory && open) {
+    <mat-icon
+      color="{{file?.downloaded === file?.size ? 'primary' : 'warn'}}"
+      (click)="toggleOpen()"
+    >expand_more</mat-icon>
+  }
   <span title="{{file?.path}}">{{file?.path}}</span>
   <button mat-icon-button [matMenuTriggerFor]="moreActionMenu" #menuTrigger='matMenuTrigger'><mat-icon>more_horiz</mat-icon></button>
   <mat-menu #moreActionMenu="matMenu" xPosition="before">
-    <button mat-menu-item *ngIf="file && (file?.downloaded === file?.size)" (click)="move()"><mat-icon>input</mat-icon>{{ 'file.move' | translate}}</button>
-    <button mat-menu-item *ngIf="file && !file.isDirectory && (file?.downloaded === file?.size)" (click)="download()"><mat-icon>download</mat-icon>{{ 'file.download' | translate}}</button>
-    <button mat-menu-item *ngIf="removeEnable" (click)="remove()"><mat-icon>delete_forever</mat-icon>{{ 'file.erase' | translate}}</button>
+    @if (file && (file?.downloaded === file?.size)) {
+      <button mat-menu-item (click)="move()"><mat-icon>input</mat-icon>{{ 'file.move' | translate}}</button>
+    }
+    @if (file && !file.isDirectory && (file?.downloaded === file?.size)) {
+      <button mat-menu-item (click)="download()"><mat-icon>download</mat-icon>{{ 'file.download' | translate}}</button>
+    }
+    @if (removeEnable) {
+      <button mat-menu-item (click)="remove()"><mat-icon>delete_forever</mat-icon>{{ 'file.erase' | translate}}</button>
+    }
   </mat-menu>
 </div>
 <div class="progress" title="{{(100 * file?.downloaded/file?.size).toFixed(0) + '% ' + getEta()}}">
@@ -57,11 +91,14 @@
   <span class="size">{{file?.size | bytesSize}}</span>
   <span class="date">{{formatDate(file?.modifiedDate)}}</span>
 </div>
-<div class="children" [class.open]="open" *ngIf="file?.children.length">
-  <seed-me-home-files-files-item
-      *ngFor="let child of file?.children"
-      [file]="child"
-      (removeFileEvent)="removeFileEvent.emit($event)"
-      removeEnable="true"
-  ></seed-me-home-files-files-item>
-</div>
+@if (file?.children.length) {
+  <div class="children" [class.open]="open">
+    @for (child of file?.children; track child) {
+      <seed-me-home-files-files-item
+        [file]="child"
+        (removeFileEvent)="removeFileEvent.emit($event)"
+        removeEnable="true"
+      ></seed-me-home-files-files-item>
+    }
+  </div>
+}

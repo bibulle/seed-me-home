@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, Post, Query, Res, StreamableFile, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { DownloadLink, FileMove, FileMoveStatus, FilesFile, FilesStatus } from '@seed-me-home/models';
+import { FileMove } from '@seed-me-home/models';
+import type { DownloadLink, FileMoveStatus, FilesFile, FilesStatus } from '@seed-me-home/models';
 import type { Response } from 'express';
 import { FilesService } from './files.service';
 

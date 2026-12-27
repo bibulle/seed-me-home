@@ -5,7 +5,8 @@ WORKDIR /usr/src
 COPY package*.json ./
 RUN npm ci
 
-COPY nx.json tsconfig.base.json ./
+# Nx reads the configuration of the lint and of the tests too, to know the targets of each project
+COPY nx.json tsconfig.base.json eslint.config.mjs jest.config.ts jest.preset.js ./
 COPY libs libs
 COPY apps apps
 RUN npx nx run-many --parallel --target=build --configuration=production --projects=frontend,backend,downloader

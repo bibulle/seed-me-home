@@ -1,5 +1,4 @@
 import { NgModule } from '@angular/core';
-import { HttpClientModule } from '@angular/common/http';
 import { NotificationModule } from '../notification/notification.service';
 import { JwtHelperServiceService } from './user.service';
 import { UserComponent } from './user.component';
@@ -10,9 +9,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 
 @NgModule({
-  imports: [TranslateModule, HttpClientModule, NotificationModule, CommonModule, MatButtonModule, MatIconModule, MatMenuModule],
   declarations: [UserComponent],
   exports: [UserComponent],
+  imports: [TranslateModule, NotificationModule, CommonModule, MatButtonModule, MatIconModule, MatMenuModule],
   providers: [JwtHelperServiceService],
 })
 export class UserModule {}

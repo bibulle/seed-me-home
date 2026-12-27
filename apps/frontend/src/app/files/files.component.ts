@@ -1,4 +1,4 @@
-import { Component, NgModule } from '@angular/core';
+import { Component, NgModule, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { FilesCleanerModule } from './files-cleaner/files-cleaner.component';
 import { FilePath, FilesFilesModule } from './files-files/files-files.component';
@@ -8,6 +8,8 @@ import { FilesStatusModule } from './files-status/files-status.component';
   selector: 'seed-me-home-files',
   templateUrl: './files.component.html',
   styleUrls: ['./files.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FilesComponent {
   public filePathTypes = FilePath;

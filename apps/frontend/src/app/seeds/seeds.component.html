@@ -1,5 +1,11 @@
-<seed-me-home-rtorrent-status *ngIf="environment.hasTorrent"></seed-me-home-rtorrent-status>
+@if (environment.hasTorrent) {
+  <seed-me-home-rtorrent-status></seed-me-home-rtorrent-status>
+}
 <div class="content">
-  <seed-me-home-rtorrent-torrents *ngIf="environment.hasTorrent"></seed-me-home-rtorrent-torrents>
-  <div class="no-seedbox" *ngIf="!environment.hasTorrent">{{'label.no-seedbox' | translate}}</div>
+  @if (environment.hasTorrent) {
+    <seed-me-home-rtorrent-torrents></seed-me-home-rtorrent-torrents>
+  }
+  @if (!environment.hasTorrent) {
+    <div class="no-seedbox">{{'label.no-seedbox' | translate}}</div>
+  }
 </div>

@@ -1,11 +1,13 @@
 <mat-card appearance="outlined">
   <mat-card-header>{{'title.rtorrent.torrents' | translate}}</mat-card-header>
   <mat-card-content>
-    <seed-me-home-rtorrent-torrent-item *ngFor="let torrent of rtorrentTorrents; let i = index"
-                               [index]="i"
-                               [torrent]="torrent"
-                               [sortItem]="sortItem"
-                               [sortDirection]="sortDirection"
-                               (toggleSortEvent)="toggleSort($event)"></seed-me-home-rtorrent-torrent-item>
+    @for (torrent of rtorrentTorrents; track torrent; let i = $index) {
+      <seed-me-home-rtorrent-torrent-item
+        [index]="i"
+        [torrent]="torrent"
+        [sortItem]="sortItem"
+        [sortDirection]="sortDirection"
+      (toggleSortEvent)="toggleSort($event)"></seed-me-home-rtorrent-torrent-item>
+    }
   </mat-card-content>
 </mat-card>

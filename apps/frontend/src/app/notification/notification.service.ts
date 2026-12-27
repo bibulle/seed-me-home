@@ -1,4 +1,4 @@
-import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, NgModule } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { NGXLogger } from 'ngx-logger';
@@ -29,7 +29,7 @@ export class NotificationService {
   }
 
   handleError(error: HttpErrorResponse) {
-    let message = 'Unknown error';
+    let message: string;
     if (error.error instanceof ErrorEvent) {
       // A client-side or network error occurred. Handle it accordingly.
       this.logger.error('An error occurred:', error.error.message);
@@ -73,10 +73,5 @@ export class NotificationService {
   }
 }
 
-@NgModule({
-  imports: [HttpClientModule, MatSnackBarModule, TranslateModule],
-  declarations: [],
-  exports: [],
-  providers: [NotificationService, { provide: NGXLogger, useClass: NGXLoggerMock }],
-})
+@NgModule({ declarations: [], exports: [], imports: [MatSnackBarModule, TranslateModule], providers: [NotificationService, { provide: NGXLogger, useClass: NGXLoggerMock }] })
 export class NotificationModule {}

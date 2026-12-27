@@ -1,2 +1,4 @@
 <seed-me-home-nav-bar class="mat-elevation-z6"></seed-me-home-nav-bar>
-<router-outlet *ngIf="isAuthenticated"></router-outlet>
+@if (isAuthenticated) {
+  <router-outlet></router-outlet>
+}
