@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. It is maintained by [release-please](https://github.com/googleapis/release-please) from the [Conventional Commits](https://www.conventionalcommits.org/): do not edit it by hand.
 
+## [2.3.0](https://github.com/bibulle/seed-me-home/compare/v2.2.2...v2.3.0) (2026-12-27)
+
+
+### Features
+
+* live progress, resumable downloads, README and development environment ([8a01ba8](https://github.com/bibulle/seed-me-home/commit/8a01ba8bb3801cc620e77664ea20e9ad375416b7))
+* resume the interrupted downloads of files in the browser ([d99915c](https://github.com/bibulle/seed-me-home/commit/d99915c3b2e0b52850fccdb29f824e933b1ecdec))
+* show the progress of the downloads live ([7ff6ca0](https://github.com/bibulle/seed-me-home/commit/7ff6ca04c17bc7276a57d3d5df9010477ef932e3))
+
+
+### Bug Fixes
+
+* show at once that a finished torrent will be downloaded ([6050dd9](https://github.com/bibulle/seed-me-home/commit/6050dd9f879782df707ff00c5f65df0d9b1a5fc6))
+
 ## [2.2.2](https://github.com/bibulle/seed-me-home/compare/v2.2.1...v2.2.2) (2026-12-27)
 
 
